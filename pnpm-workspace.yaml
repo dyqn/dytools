@@ -1,0 +1,14 @@
+allowBuilds:
+  '@google/genai': true
+  core-js: true
+  cwebp-bin: true
+  esbuild: true
+  exifreader: true
+  gifsicle: true
+  jpegtran-bin: true
+  mozjpeg: true
+  optipng-bin: true
+  pngquant-bin: true
+  protobufjs: true
+minimumReleaseAgeExclude:
+  - mammoth@1.13.1

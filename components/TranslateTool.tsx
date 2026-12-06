@@ -1,0 +1,274 @@
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { translateText } from '../services/translateService.mts';
+
+type Language = 'auto' | 'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'de' | 'es';
+
+interface LanguageOption {
+    code: Language;
+    name: string;
+}
+
+const LANGUAGES: LanguageOption[] = [
+    { code: 'auto', name: '自动检测' },
+    { code: 'zh', name: '中文' },
+    { code: 'en', name: '英语' },
+    { code: 'ja', name: '日语' },
+    { code: 'ko', name: '韩语' },
+    { code: 'fr', name: '法语' },
+    { code: 'de', name: '德语' },
+    { code: 'es', name: '西班牙语' },
+];
+
+const TARGET_LANGUAGES: LanguageOption[] = LANGUAGES.filter(lang => lang.code !== 'auto');
+
+const TranslateTool: React.FC = () => {
+    const [inputText, setInputText] = useState<string>('');
+    const [translatedText, setTranslatedText] = useState<string>('');
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+    const [sourceLang, setSourceLang] = useState<Language>('auto');
+    const [targetLang, setTargetLang] = useState<Language>('zh');
+    const [detectedLangName, setDetectedLangName] = useState<string>('');
+    const [showSourceDropdown, setShowSourceDropdown] = useState<boolean>(false);
+    const [showTargetDropdown, setShowTargetDropdown] = useState<boolean>(false);
+    const [copySuccess, setCopySuccess] = useState<boolean>(false);
+    const [isNotificationFadingOut, setIsNotificationFadingOut] = useState<boolean>(false);
+
+    const translateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    // 自动翻译函数
+    const performTranslate = useCallback(async (text: string, source: Language, target: Language) => {
+        if (!text.trim()) {
+            setTranslatedText('');
+            setDetectedLangName('');
+            return;
+        }
+
+        setIsLoading(true);
+        setError(null);
+
+        try {
+            const result = await translateText(text, source, target);
+            setTranslatedText(result.translatedText);
+            setDetectedLangName(result.detectedLang);
+        } catch (err) {
+            console.error(err);
+            setError(err instanceof Error ? err.message : "翻译失败,请稍后重试。");
+            setTranslatedText('');
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    // 输入文本变化时,延迟翻译
+    useEffect(() => {
+        if (translateTimeoutRef.current) {
+            clearTimeout(translateTimeoutRef.current);
+        }
+
+        if (inputText.trim()) {
+            translateTimeoutRef.current = setTimeout(() => {
+                performTranslate(inputText, sourceLang, targetLang);
+            }, 500);
+        } else {
+            setTranslatedText('');
+            setDetectedLangName('');
+            setError(null);
+        }
+
+        return () => {
+            if (translateTimeoutRef.current) {
+                clearTimeout(translateTimeoutRef.current);
+            }
+        };
+    }, [inputText, sourceLang, targetLang, performTranslate]);
+
+    const handleCopy = useCallback(() => {
+        if (!translatedText) return;
+        navigator.clipboard.writeText(translatedText).then(() => {
+            setCopySuccess(true);
+            setIsNotificationFadingOut(false);
+            // 1.7秒后开始淡出动画
+            setTimeout(() => {
+                setIsNotificationFadingOut(true);
+            }, 1700);
+            // 2秒后完全隐藏
+            setTimeout(() => {
+                setCopySuccess(false);
+                setIsNotificationFadingOut(false);
+            }, 2000);
+        }).catch(err => {
+            console.error('Failed to copy text: ', err);
+            setError("复制文本失败。");
+        });
+    }, [translatedText]);
+
+    const handleClear = useCallback(() => {
+        setInputText('');
+        setTranslatedText('');
+        setDetectedLangName('');
+        setError(null);
+    }, []);
+
+    const handleSourceLangChange = useCallback((newLang: Language) => {
+        setSourceLang(newLang);
+        setShowSourceDropdown(false);
+        if (inputText.trim()) {
+            performTranslate(inputText, newLang, targetLang);
+        }
+    }, [inputText, targetLang, performTranslate]);
+
+    const handleTargetLangChange = useCallback((newLang: Language) => {
+        setTargetLang(newLang);
+        setShowTargetDropdown(false);
+        if (inputText.trim()) {
+            performTranslate(inputText, sourceLang, newLang);
+        }
+    }, [inputText, sourceLang, performTranslate]);
+
+    const getSourceLangDisplay = () => {
+        if (detectedLangName && sourceLang === 'auto') {
+            return detectedLangName;
+        }
+        return LANGUAGES.find(l => l.code === sourceLang)?.name || '自动检测';
+    };
+
+    const getTargetLangDisplay = () => {
+        return LANGUAGES.find(l => l.code === targetLang)?.name || '中文';
+    };
+
+    return (
+        <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
+            <div className="flex w-full max-w-5xl flex-col items-center gap-2 text-center mb-8">
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">在线翻译</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">在不同语言之间即时翻译文本。</p>
+            </div>
+
+            {error && (
+                <div className="w-full max-w-5xl mb-4">
+                    <p className="text-red-500 bg-red-100 dark:bg-red-900/50 p-3 rounded-lg">{error}</p>
+                </div>
+            )}
+
+            {/* 全局通知 - 固定在顶部中央 */}
+            {copySuccess && (
+                <div className={`fixed top-8 left-1/2 -translate-x-1/2 z-50 ${isNotificationFadingOut ? 'animate-fade-out-up' : 'animate-fade-in-down'}`}>
+                    <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
+                        <span className="material-symbols-outlined text-xl">check_circle</span>
+                        <span className="font-medium">已复制到剪贴板!</span>
+                    </div>
+                </div>
+            )}
+
+            <div className="w-full max-w-5xl rounded-xl border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-gray-800/20 shadow-sm">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 border-b border-gray-200 dark:border-gray-700/50 p-3">
+                    {/* 源语言选择 */}
+                    <div className="w-full sm:w-auto sm:min-w-[200px] relative">
+                        <button
+                            onClick={() => {
+                                setShowSourceDropdown(!showSourceDropdown);
+                                setShowTargetDropdown(false);
+                            }}
+                            className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        >
+                            <span>{getSourceLangDisplay()}</span>
+                            <span className="material-symbols-outlined text-base">expand_more</span>
+                        </button>
+                        {showSourceDropdown && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10 max-h-60 overflow-y-auto">
+                                {LANGUAGES.map(lang => (
+                                    <button
+                                        key={lang.code}
+                                        onClick={() => handleSourceLangChange(lang.code)}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                                            sourceLang === lang.code
+                                                ? 'bg-primary/10 text-primary'
+                                                : 'text-gray-700 dark:text-gray-300'
+                                        }`}
+                                    >
+                                        {lang.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    <span className="material-symbols-outlined text-2xl text-gray-400 dark:text-gray-500 hidden sm:block">arrow_forward</span>
+
+                    {/* 目标语言选择 */}
+                    <div className="w-full sm:w-auto sm:min-w-[200px] relative">
+                        <button
+                            onClick={() => {
+                                setShowTargetDropdown(!showTargetDropdown);
+                                setShowSourceDropdown(false);
+                            }}
+                            className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium text-primary bg-primary/10 dark:bg-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        >
+                            <span>{getTargetLangDisplay()}</span>
+                            <span className="material-symbols-outlined text-base">expand_more</span>
+                        </button>
+                        {showTargetDropdown && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-10 max-h-60 overflow-y-auto">
+                                {TARGET_LANGUAGES.map(lang => (
+                                    <button
+                                        key={lang.code}
+                                        onClick={() => handleTargetLangChange(lang.code)}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                                            targetLang === lang.code
+                                                ? 'bg-primary/10 text-primary'
+                                                : 'text-gray-700 dark:text-gray-300'
+                                        }`}
+                                    >
+                                        {lang.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2">
+                    <div className="relative flex flex-col p-4">
+                        <textarea
+                            value={inputText}
+                            onChange={(e) => setInputText(e.target.value)}
+                            className="flex-1 resize-none border-0 bg-transparent p-2 text-base font-normal text-gray-800 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-0"
+                            placeholder="输入文本..."
+                            rows={8}
+                        ></textarea>
+                        <div className="flex items-center justify-between pt-2">
+                            <p className="text-xs text-gray-400 dark:text-gray-500">
+                                {inputText.length} / 5000
+                                {isLoading && <span className="ml-2">翻译中...</span>}
+                            </p>
+                            <button
+                                onClick={handleClear}
+                                disabled={!inputText}
+                                className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <span className="material-symbols-outlined text-base">close</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="relative flex flex-col border-t md:border-t-0 md:border-l border-gray-200 dark:border-gray-700/50 p-4 bg-gray-50/50 dark:bg-gray-800/30">
+                        <div className="flex-1 p-2 text-base font-normal text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
+                            {translatedText || <span className="text-gray-500 dark:text-gray-400">翻译结果将显示在此处。</span>}
+                        </div>
+                        <div className="flex items-center justify-end pt-2">
+                            <button
+                                onClick={handleCopy}
+                                disabled={!translatedText}
+                                className="p-2 rounded-full text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <span className="material-symbols-outlined text-base">content_copy</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default TranslateTool;
