@@ -18,6 +18,19 @@ export default defineConfig(({ mode }) => {
           threshold: 10240,
           deleteOriginalAssets: false,
         }),
+        // 删除 onnxruntime 重复产出的 wasm：运行时使用 public/ort 下的副本，
+        // 且该产物约 28MiB，超过 EdgeOne Pages 单文件 25MiB 限制
+        {
+          name: 'drop-duplicate-ort-wasm',
+          apply: 'build',
+          generateBundle(_options, bundle) {
+            for (const fileName of Object.keys(bundle)) {
+              if (fileName.includes('ort-wasm-simd-threaded.jsep')) {
+                delete bundle[fileName];
+              }
+            }
+          },
+        },
       ],
       resolve: {
         alias: {
