@@ -5,7 +5,8 @@ import { compression } from 'vite-plugin-compression2';
 
 export default defineConfig(({ mode }) => {
     return {
-      base: mode === 'production' ? '/FreeTool/' : '/',
+      // 默认部署在根路径；如部署到子路径（如 GitHub Pages 项目页），可用 VITE_BASE 覆盖
+      base: process.env.VITE_BASE ?? '/',
       server: {
         port: 3000,
         host: '0.0.0.0',

@@ -39,9 +39,8 @@ const getAssetUrl = (path: string) => {
 };
 
 const FONT_URL = getAssetUrl('fonts/NotoSansSC-Regular.ttf');
-const ORT_WASM_OVERRIDE = {
-    wasm: getAssetUrl('ort/ort-wasm-simd-threaded.jsep.wasm'),
-} as const;
+// ONNX Runtime 的 wasm/mjs 从 CDN 加载：jsep 版 wasm 约 28MiB，超过部署平台单文件 25MiB 限制
+const ORT_WASM_OVERRIDE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 const ENABLE_OCR_WORKER = false;
 
 const formatBytes = (bytes: number) => {
@@ -463,7 +462,7 @@ const ImageOcrTool: React.FC = () => {
             ortOptions: {
                 backend: 'auto',
                 numThreads: 1,
-                wasmPaths: ORT_WASM_OVERRIDE as unknown as string,
+                wasmPaths: ORT_WASM_OVERRIDE,
             },
         };
 
