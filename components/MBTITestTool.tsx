@@ -1,4 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { useI18n } from '../src/i18n/react';
+import { QUESTIONS_EN, TYPES_EN } from '../src/i18n/mbti-en';
 
 // MBTI 四个维度
 type Dimension = 'EI' | 'SN' | 'TF' | 'JP';
@@ -258,6 +260,7 @@ const MBTI_RESULT_KEY = 'freetool-mbti-result';
 type TestState = 'intro' | 'testing' | 'result';
 
 const MBTITestTool: React.FC = () => {
+    const { lang, tr } = useI18n();
     const [testState, setTestState] = useState<TestState>('intro');
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [answers, setAnswers] = useState<Answer[]>([]);
@@ -377,14 +380,20 @@ const MBTITestTool: React.FC = () => {
     // 进度条
     const progress = ((currentQuestion + (answers.length > currentQuestion ? 1 : 0)) / QUESTIONS.length) * 100;
 
+    const currentQ = QUESTIONS[currentQuestion];
+    const currentQEn = QUESTIONS_EN[currentQ.id];
+    const localizedResult = result && lang === 'en'
+        ? { ...result, ...TYPES_EN[result.type] }
+        : result;
+
     return (
         <div className="flex w-full flex-col items-center px-4 py-4 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-3xl flex-col items-center gap-2 text-center mb-6">
                 <p className="text-2xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-3xl">
-                    MBTI 人格测试
+                    {tr('MBTI 人格测试')}
                 </p>
                 <p className="text-sm font-normal text-gray-500 dark:text-gray-400">
-                    探索你的性格类型，了解真实的自己
+                    {tr('探索你的性格类型，了解真实的自己')}
                 </p>
             </div>
 
@@ -397,50 +406,50 @@ const MBTITestTool: React.FC = () => {
                                 <span className="material-symbols-outlined text-4xl text-white">psychology</span>
                             </div>
                             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
-                                迈尔斯-布里格斯类型指标
+                                {tr('迈尔斯-布里格斯类型指标')}
                             </h2>
                             <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-lg">
-                                MBTI 是世界上最流行的性格测试之一，通过 4 个维度将人格分为 16 种类型。
-                                本测试包含 32 道题目，大约需要 5-10 分钟完成。
+                                {tr('MBTI 是世界上最流行的性格测试之一，通过 4 个维度将人格分为 16 种类型。')}
+                                {tr('本测试包含 32 道题目，大约需要 5-10 分钟完成。')}
                             </p>
 
                             <div className="grid grid-cols-2 gap-4 mb-8 w-full max-w-md">
                                 <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-700/50">
                                     <div className="text-2xl font-bold text-primary">32</div>
-                                    <div className="text-sm text-gray-500 dark:text-gray-400">道测试题</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400">{tr('道测试题')}</div>
                                 </div>
                                 <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-700/50">
                                     <div className="text-2xl font-bold text-primary">16</div>
-                                    <div className="text-sm text-gray-500 dark:text-gray-400">种人格类型</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400">{tr('种人格类型')}</div>
                                 </div>
                                 <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-700/50">
                                     <div className="text-2xl font-bold text-primary">4</div>
-                                    <div className="text-sm text-gray-500 dark:text-gray-400">个性格维度</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400">{tr('个性格维度')}</div>
                                 </div>
                                 <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-700/50">
                                     <div className="text-2xl font-bold text-primary">5-10</div>
-                                    <div className="text-sm text-gray-500 dark:text-gray-400">分钟完成</div>
+                                    <div className="text-sm text-gray-500 dark:text-gray-400">{tr('分钟完成')}</div>
                                 </div>
                             </div>
 
                             <div className="text-left w-full max-w-md mb-8">
-                                <h3 className="font-semibold text-gray-900 dark:text-white mb-3">四个维度：</h3>
+                                <h3 className="font-semibold text-gray-900 dark:text-white mb-3">{tr('四个维度：')}</h3>
                                 <div className="space-y-2 text-sm">
                                     <div className="flex items-center gap-2">
                                         <span className="px-2 py-1 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium">E/I</span>
-                                        <span className="text-gray-600 dark:text-gray-400">外向 vs 内向 - 能量来源</span>
+                                        <span className="text-gray-600 dark:text-gray-400">{tr('外向 vs 内向 - 能量来源')}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-medium">S/N</span>
-                                        <span className="text-gray-600 dark:text-gray-400">感觉 vs 直觉 - 信息获取</span>
+                                        <span className="text-gray-600 dark:text-gray-400">{tr('感觉 vs 直觉 - 信息获取')}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="px-2 py-1 rounded bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 font-medium">T/F</span>
-                                        <span className="text-gray-600 dark:text-gray-400">思考 vs 情感 - 决策方式</span>
+                                        <span className="text-gray-600 dark:text-gray-400">{tr('思考 vs 情感 - 决策方式')}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="px-2 py-1 rounded bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 font-medium">J/P</span>
-                                        <span className="text-gray-600 dark:text-gray-400">判断 vs 知觉 - 生活方式</span>
+                                        <span className="text-gray-600 dark:text-gray-400">{tr('判断 vs 知觉 - 生活方式')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -450,7 +459,7 @@ const MBTITestTool: React.FC = () => {
                                 className="flex items-center justify-center gap-2 px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-semibold shadow-lg hover:opacity-90 transition-all"
                             >
                                 <span className="material-symbols-outlined">play_arrow</span>
-                                开始测试
+                                {tr('开始测试')}
                             </button>
                         </div>
                     </div>
@@ -462,7 +471,7 @@ const MBTITestTool: React.FC = () => {
                         {/* 进度条 */}
                         <div className="mb-6">
                             <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 mb-2">
-                                <span>题目 {currentQuestion + 1} / {QUESTIONS.length}</span>
+                                <span>{tr('题目 {current} / {total}', { current: currentQuestion + 1, total: QUESTIONS.length })}</span>
                                 <span>{Math.round(progress)}%</span>
                             </div>
                             <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -476,7 +485,7 @@ const MBTITestTool: React.FC = () => {
                         {/* 问题 */}
                         <div className="mb-8">
                             <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white text-center mb-6">
-                                {QUESTIONS[currentQuestion].text}
+                                {lang === 'en' ? currentQEn.text : currentQ.text}
                             </h3>
 
                             <div className="space-y-3">
@@ -489,7 +498,7 @@ const MBTITestTool: React.FC = () => {
                                             A
                                         </span>
                                         <span className="text-gray-700 dark:text-gray-300 pt-1">
-                                            {QUESTIONS[currentQuestion].optionA.text}
+                                            {lang === 'en' ? currentQEn.optionA : currentQ.optionA.text}
                                         </span>
                                     </div>
                                 </button>
@@ -503,7 +512,7 @@ const MBTITestTool: React.FC = () => {
                                             B
                                         </span>
                                         <span className="text-gray-700 dark:text-gray-300 pt-1">
-                                            {QUESTIONS[currentQuestion].optionB.text}
+                                            {lang === 'en' ? currentQEn.optionB : currentQ.optionB.text}
                                         </span>
                                     </div>
                                 </button>
@@ -518,7 +527,7 @@ const MBTITestTool: React.FC = () => {
                                     className="flex items-center gap-1 px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
                                 >
                                     <span className="material-symbols-outlined text-lg">arrow_back</span>
-                                    返回上一题
+                                    {tr('返回上一题')}
                                 </button>
                             </div>
                         )}
@@ -542,27 +551,27 @@ const MBTITestTool: React.FC = () => {
                                 </span>
                             </div>
                             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                                {result.name}
+                                {localizedResult.name}
                             </h2>
                             <p className="text-gray-500 dark:text-gray-400 mb-4">
-                                {result.title}
+                                {localizedResult.title}
                             </p>
                             <p className="text-gray-600 dark:text-gray-300 max-w-lg mx-auto">
-                                {result.description}
+                                {localizedResult.description}
                             </p>
                         </div>
 
                         {/* 维度分析 */}
                         <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-6">
                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                                维度分析
+                                {tr('维度分析')}
                             </h3>
                             <div className="space-y-4">
                                 {[
-                                    { left: 'E', right: 'I', leftLabel: '外向', rightLabel: '内向', color: '#3b82f6' },
-                                    { left: 'S', right: 'N', leftLabel: '感觉', rightLabel: '直觉', color: '#22c55e' },
-                                    { left: 'T', right: 'F', leftLabel: '思考', rightLabel: '情感', color: '#eab308' },
-                                    { left: 'J', right: 'P', leftLabel: '判断', rightLabel: '知觉', color: '#a855f7' },
+                                    { left: 'E', right: 'I', leftLabel: tr('外向'), rightLabel: tr('内向'), color: '#3b82f6' },
+                                    { left: 'S', right: 'N', leftLabel: tr('感觉'), rightLabel: tr('直觉'), color: '#22c55e' },
+                                    { left: 'T', right: 'F', leftLabel: tr('思考'), rightLabel: tr('情感'), color: '#eab308' },
+                                    { left: 'J', right: 'P', leftLabel: tr('判断'), rightLabel: tr('知觉'), color: '#a855f7' },
                                 ].map(dim => (
                                     <div key={dim.left} className="space-y-1">
                                         <div className="flex justify-between text-sm">
@@ -592,10 +601,10 @@ const MBTITestTool: React.FC = () => {
                             <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-5">
                                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                                     <span className="material-symbols-outlined text-green-500">thumb_up</span>
-                                    优势
+                                    {tr('优势')}
                                 </h3>
                                 <ul className="space-y-2">
-                                    {result.strengths.map((strength, i) => (
+                                    {localizedResult.strengths.map((strength, i) => (
                                         <li key={i} className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
                                             <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
                                             {strength}
@@ -606,10 +615,10 @@ const MBTITestTool: React.FC = () => {
                             <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-5">
                                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                                     <span className="material-symbols-outlined text-orange-500">warning</span>
-                                    注意事项
+                                    {tr('注意事项')}
                                 </h3>
                                 <ul className="space-y-2">
-                                    {result.weaknesses.map((weakness, i) => (
+                                    {localizedResult.weaknesses.map((weakness, i) => (
                                         <li key={i} className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
                                             <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
                                             {weakness}
@@ -623,10 +632,10 @@ const MBTITestTool: React.FC = () => {
                         <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-5">
                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                                 <span className="material-symbols-outlined text-primary">work</span>
-                                适合的职业
+                                {tr('适合的职业')}
                             </h3>
                             <div className="flex flex-wrap gap-2">
-                                {result.careers.map((career, i) => (
+                                {localizedResult.careers.map((career, i) => (
                                     <span
                                         key={i}
                                         className="px-3 py-1.5 rounded-lg text-sm font-medium"
@@ -645,10 +654,10 @@ const MBTITestTool: React.FC = () => {
                         <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-5">
                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                                 <span className="material-symbols-outlined text-purple-500">stars</span>
-                                同类型名人
+                                {tr('同类型名人')}
                             </h3>
                             <div className="flex flex-wrap gap-2">
-                                {result.celebrities.map((celebrity, i) => (
+                                {localizedResult.celebrities.map((celebrity, i) => (
                                     <span
                                         key={i}
                                         className="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm"
@@ -666,7 +675,7 @@ const MBTITestTool: React.FC = () => {
                                 className="flex items-center justify-center gap-2 px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-semibold shadow-lg hover:opacity-90 transition-all"
                             >
                                 <span className="material-symbols-outlined">refresh</span>
-                                重新测试
+                                {tr('重新测试')}
                             </button>
                         </div>
                     </div>

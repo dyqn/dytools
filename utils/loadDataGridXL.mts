@@ -14,7 +14,7 @@ export const loadDataGridXL = async (): Promise<void> => {
   // 动态加载 DataGridXL 脚本
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = './libs/datagridxl/datagridxl2.js';
+    script.src = '/libs/datagridxl/datagridxl2.js';
     script.async = true;
 
     script.onload = () => {

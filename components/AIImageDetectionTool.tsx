@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as ExifReader from 'exifreader';
 import type { ExpandedTags } from 'exifreader';
+import { useTr } from '../src/i18n/react';
 
 type Verdict = 'ai' | 'suspicious' | 'none';
 type EvidenceKind = 'c2pa' | 'aigc' | 'provider' | 'metadata';
@@ -292,7 +293,8 @@ const buildDetectionResult = (
     dimensions: ImageDimensions | null,
     detectedType: string,
     metadataRows: MetadataRow[],
-    termHits: TermHit[]
+    termHits: TermHit[],
+    tr: (zh: string, vars?: Record<string, string | number>) => string
 ): Omit<DetectionResult, 'file' | 'dimensions' | 'reportJson'> => {
     const evidence: EvidenceItem[] = [];
     const providers: ProviderGuess[] = [];
@@ -307,73 +309,73 @@ const buildDetectionResult = (
     const binaryAigcFound = hasHit(termHits, 'AIGC');
 
     if (c2paFound && openAiFound) {
-        addEvidence(evidence, 'provider', 'OpenAI C2PA Manifest', '检测到 C2PA/JUMBF 线索，并命中 OpenAI/GPT-image/ChatGPT 字符串。', 96);
+        addEvidence(evidence, 'provider', tr('OpenAI C2PA Manifest'), tr('检测到 C2PA/JUMBF 线索，并命中 OpenAI/GPT-image/ChatGPT 字符串。'), 96);
         providers.push({
-            name: 'OpenAI / GPT-image-2',
-            confidence: '高',
-            reason: 'C2PA Manifest 中出现 OpenAI 相关字符串',
+            name: tr('OpenAI / GPT-image-2'),
+            confidence: tr('高') as ProviderGuess['confidence'],
+            reason: tr('C2PA Manifest 中出现 OpenAI 相关字符串'),
             score: 96,
         });
     } else if (c2paFound && c2paAiSourceFound) {
-        addEvidence(evidence, 'c2pa', 'C2PA AI 来源声明', '检测到 C2PA 结构，并命中 trainedAlgorithmicMedia / digitalSourceType 等 AI 来源字段。', 88);
+        addEvidence(evidence, 'c2pa', tr('C2PA AI 来源声明'), tr('检测到 C2PA 结构，并命中 trainedAlgorithmicMedia / digitalSourceType 等 AI 来源字段。'), 88);
     } else if (c2paFound) {
-        addEvidence(evidence, 'c2pa', 'C2PA/JUMBF 线索', '图片中存在 C2PA 或 JUMBF 字符串。它可用于 AI 生成来源声明，也可能来自其他 provenance 工具。', 58);
+        addEvidence(evidence, 'c2pa', tr('C2PA/JUMBF 线索'), tr('图片中存在 C2PA 或 JUMBF 字符串。它可用于 AI 生成来源声明，也可能来自其他 provenance 工具。'), 58);
     }
 
     if (c2paFound && nanoFound) {
-        addEvidence(evidence, 'provider', 'Nano-Banana-2 / Google 系线索', '检测到 C2PA，同时命中 Nano Banana、Gemini 或 Google 相关字符串。', 82);
+        addEvidence(evidence, 'provider', tr('Nano-Banana-2 / Google 系线索'), tr('检测到 C2PA，同时命中 Nano Banana、Gemini 或 Google 相关字符串。'), 82);
         providers.push({
-            name: 'Nano-Banana-2 / Google 系生成器',
-            confidence: '中',
-            reason: 'C2PA 与 Nano Banana / Gemini / Google 字符串同时出现',
+            name: tr('Nano-Banana-2 / Google 系生成器'),
+            confidence: tr('中') as ProviderGuess['confidence'],
+            reason: tr('C2PA 与 Nano Banana / Gemini / Google 字符串同时出现'),
             score: 82,
         });
     }
 
     if (xmpAigcFound) {
-        addEvidence(evidence, 'aigc', 'XMP AIGC 标识', 'XMP metadata 中出现 AIGC/AI Generated 字符串，符合豆包类图片的标记特征。', 88);
+        addEvidence(evidence, 'aigc', tr('XMP AIGC 标识'), tr('XMP metadata 中出现 AIGC/AI Generated 字符串，符合豆包类图片的标记特征。'), 88);
         providers.push({
-            name: '豆包特征',
-            confidence: '中',
-            reason: 'AIGC 标识位于 XMP metadata',
+            name: tr('豆包特征'),
+            confidence: tr('中') as ProviderGuess['confidence'],
+            reason: tr('AIGC 标识位于 XMP metadata'),
             score: 78,
         });
     }
 
     if (exifAigcFound) {
-        addEvidence(evidence, 'aigc', 'EXIF AIGC 标识', 'EXIF metadata 中出现 AIGC/AI Generated 字符串，符合腾讯混元类图片的标记特征。', 88);
+        addEvidence(evidence, 'aigc', tr('EXIF AIGC 标识'), tr('EXIF metadata 中出现 AIGC/AI Generated 字符串，符合腾讯混元类图片的标记特征。'), 88);
         providers.push({
-            name: '腾讯混元特征',
-            confidence: '中',
-            reason: 'AIGC 标识位于 EXIF metadata',
+            name: tr('腾讯混元特征'),
+            confidence: tr('中') as ProviderGuess['confidence'],
+            reason: tr('AIGC 标识位于 EXIF metadata'),
             score: 78,
         });
     }
 
     if (authorAigcRow) {
-        addEvidence(evidence, 'aigc', 'Author=AIGC 标识', `${authorAigcRow.groupLabel}.${authorAigcRow.name} 字段中出现 AIGC，符合阿里万相类图片的标记特征。`, 92);
+        addEvidence(evidence, 'aigc', tr('Author=AIGC 标识'), tr('{group}.{name} 字段中出现 AIGC，符合阿里万相类图片的标记特征。', { group: tr(authorAigcRow.groupLabel), name: authorAigcRow.name }), 92);
         providers.push({
-            name: '阿里万相特征',
-            confidence: '中',
-            reason: 'Author/Creator 类属性中标记 AIGC',
+            name: tr('阿里万相特征'),
+            confidence: tr('中') as ProviderGuess['confidence'],
+            reason: tr('Author/Creator 类属性中标记 AIGC'),
             score: 84,
         });
     }
 
     if (!xmpAigcFound && !exifAigcFound && !authorAigcRow && metadataAigcRows.length > 0) {
-        addEvidence(evidence, 'aigc', 'Metadata AIGC 字符串', `在 ${metadataAigcRows[0].groupLabel}.${metadataAigcRows[0].name} 等字段中发现 AIGC/AI Generated。`, 78);
+        addEvidence(evidence, 'aigc', tr('Metadata AIGC 字符串'), tr('在 {group}.{name} 等字段中发现 AIGC/AI Generated。', { group: tr(metadataAigcRows[0].groupLabel), name: metadataAigcRows[0].name }), 78);
     }
 
     if (binaryAigcFound && metadataAigcRows.length === 0) {
-        addEvidence(evidence, 'aigc', '文件内 AIGC 字符串', '在图片二进制内容中发现 AIGC/AI Generated 字符串，但未能定位到结构化 metadata 字段。', 64);
+        addEvidence(evidence, 'aigc', tr('文件内 AIGC 字符串'), tr('在图片二进制内容中发现 AIGC/AI Generated 字符串，但未能定位到结构化 metadata 字段。'), 64);
     }
 
     const doubaoRows = findProviderRows(metadataRows, ['Doubao', '豆包', 'ByteDance', 'Seedream']);
     if (doubaoRows.length > 0 && (metadataAigcRows.length > 0 || binaryAigcFound)) {
         providers.push({
-            name: '豆包',
-            confidence: '高',
-            reason: 'AIGC 标识与豆包/字节相关字符串同时出现',
+            name: tr('豆包'),
+            confidence: tr('高') as ProviderGuess['confidence'],
+            reason: tr('AIGC 标识与豆包/字节相关字符串同时出现'),
             score: 90,
         });
     }
@@ -381,9 +383,9 @@ const buildDetectionResult = (
     const hunyuanRows = findProviderRows(metadataRows, ['Hunyuan', '混元', 'Tencent', '腾讯']);
     if (hunyuanRows.length > 0 && (metadataAigcRows.length > 0 || binaryAigcFound)) {
         providers.push({
-            name: '腾讯混元',
-            confidence: '高',
-            reason: 'AIGC 标识与混元/腾讯相关字符串同时出现',
+            name: tr('腾讯混元'),
+            confidence: tr('高') as ProviderGuess['confidence'],
+            reason: tr('AIGC 标识与混元/腾讯相关字符串同时出现'),
             score: 90,
         });
     }
@@ -391,9 +393,9 @@ const buildDetectionResult = (
     const wanxiangRows = findProviderRows(metadataRows, ['Wanxiang', '万相', 'Tongyi', '通义', 'Alibaba', '阿里']);
     if (wanxiangRows.length > 0 && (metadataAigcRows.length > 0 || binaryAigcFound || authorAigcRow)) {
         providers.push({
-            name: '阿里万相',
-            confidence: '高',
-            reason: 'AIGC 标识与万相/通义/阿里相关字符串同时出现',
+            name: tr('阿里万相'),
+            confidence: tr('高') as ProviderGuess['confidence'],
+            reason: tr('AIGC 标识与万相/通义/阿里相关字符串同时出现'),
             score: 90,
         });
     }
@@ -408,8 +410,10 @@ const buildDetectionResult = (
         return {
             verdict,
             score,
-            label: '检测到 AI 生成标识',
-            summary: provider ? `图片内嵌标识显示它很可能由 ${provider.name} 生成。` : '图片内嵌 metadata / 字符串包含明确的 AI 生成线索。',
+            label: tr('检测到 AI 生成标识'),
+            summary: provider
+                ? tr('图片内嵌标识显示它很可能由 {name} 生成。', { name: provider.name })
+                : tr('图片内嵌 metadata / 字符串包含明确的 AI 生成线索。'),
             provider,
             evidence,
             termHits,
@@ -421,8 +425,8 @@ const buildDetectionResult = (
         return {
             verdict,
             score,
-            label: '疑似 AI 生成',
-            summary: '发现了 provenance 或 AIGC 相关线索，但不足以稳定判定具体生成方。',
+            label: tr('疑似 AI 生成'),
+            summary: tr('发现了 provenance 或 AIGC 相关线索，但不足以稳定判定具体生成方。'),
             provider,
             evidence,
             termHits,
@@ -433,8 +437,8 @@ const buildDetectionResult = (
     return {
         verdict,
         score,
-        label: '未发现 AI 生成标识',
-        summary: '没有在 metadata 或文件内容中发现 C2PA/OpenAI/AIGC 等可识别线索。',
+        label: tr('未发现 AI 生成标识'),
+        summary: tr('没有在 metadata 或文件内容中发现 C2PA/OpenAI/AIGC 等可识别线索。'),
         provider,
         evidence,
         termHits,
@@ -512,6 +516,7 @@ const evidenceIcon: Record<EvidenceKind, string> = {
 };
 
 const AIImageDetectionTool: React.FC = () => {
+    const tr = useTr();
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState('');
     const [result, setResult] = useState<DetectionResult | null>(null);
@@ -537,7 +542,7 @@ const AIImageDetectionTool: React.FC = () => {
 
     const parseFile = useCallback(async (file: File) => {
         if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|gif|avif|heic|heif|tiff?|bmp)$/i.test(file.name)) {
-            setError('请选择图片文件');
+            setError(tr('请选择图片文件'));
             return;
         }
 
@@ -580,7 +585,7 @@ const AIImageDetectionTool: React.FC = () => {
                 detectedType,
                 lastModified: file.lastModified,
             };
-            const baseResult = buildDetectionResult(file, dimensions, detectedType, metadataRows, termHits);
+            const baseResult = buildDetectionResult(file, dimensions, detectedType, metadataRows, termHits, tr);
             const reportJson = buildReportJson(baseResult, fileInfo, dimensions);
 
             setResult({
@@ -591,11 +596,11 @@ const AIImageDetectionTool: React.FC = () => {
             });
         } catch (parseError) {
             console.error('AI image detection failed:', parseError);
-            setError(parseError instanceof Error ? parseError.message : '图片检测失败');
+            setError(parseError instanceof Error ? parseError.message : tr('图片检测失败'));
         } finally {
             setIsParsing(false);
         }
-    }, [previewUrl]);
+    }, [previewUrl, tr]);
 
     const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -632,17 +637,17 @@ const AIImageDetectionTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="mb-8 flex w-full max-w-6xl flex-col items-center gap-2 text-center">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    AI图片检测
+                    {tr('AI图片检测')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    基于 C2PA、OpenAI、AIGC、XMP、EXIF 与 Author 标识判断图片来源
+                    {tr('基于 C2PA、OpenAI、AIGC、XMP、EXIF 与 Author 标识判断图片来源')}
                 </p>
             </div>
 
             <div className="flex w-full max-w-6xl flex-col gap-6">
                 {error && (
                     <div className="rounded-lg border border-red-200 bg-red-100 p-4 dark:border-red-800 dark:bg-red-900/50">
-                        <p className="text-sm text-red-800 dark:text-red-300">{error}</p>
+                        <p className="text-sm text-red-800 dark:text-red-300">{tr(error)}</p>
                     </div>
                 )}
 
@@ -666,11 +671,11 @@ const AIImageDetectionTool: React.FC = () => {
                                 policy
                             </span>
                             <div className="flex flex-col items-center gap-2">
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">拖拽图片至此</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">支持 JPG、PNG、WebP、GIF、AVIF、HEIC、TIFF</p>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">{tr('拖拽图片至此')}</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">{tr('支持 JPG、PNG、WebP、GIF、AVIF、HEIC、TIFF')}</p>
                             </div>
                             <span className="flex h-10 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-100 px-4 text-sm font-bold text-gray-800 transition-colors hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20">
-                                点击选择文件
+                                {tr('点击选择文件')}
                             </span>
                             <input
                                 ref={inputRef}
@@ -686,13 +691,13 @@ const AIImageDetectionTool: React.FC = () => {
                                 <div className="flex items-center justify-between gap-3">
                                     <h3 className="flex items-center gap-2 text-base font-semibold leading-normal text-gray-900 dark:text-white">
                                         <span className="material-symbols-outlined text-xl">image</span>
-                                        上传的图片
+                                        {tr('上传的图片')}
                                     </h3>
                                     <button
                                         onClick={reset}
                                         className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
                                     >
-                                        更换图片
+                                        {tr('更换图片')}
                                     </button>
                                 </div>
 
@@ -707,7 +712,7 @@ const AIImageDetectionTool: React.FC = () => {
                                     {isParsing && (
                                         <div className="flex flex-col items-center gap-3 text-gray-500 dark:text-gray-400">
                                             <div className="spinner" style={{ width: '32px', height: '32px', borderWidth: '3px', borderTopColor: '#607AFB' }}></div>
-                                            <span className="text-sm">检测中...</span>
+                                            <span className="text-sm">{tr('检测中...')}</span>
                                         </div>
                                     )}
                                 </div>
@@ -719,21 +724,21 @@ const AIImageDetectionTool: React.FC = () => {
                                 {result && (
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40">
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">文件大小</p>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">{tr('文件大小')}</p>
                                             <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{formatBytes(result.file.size)}</p>
                                         </div>
                                         <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40">
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">图片尺寸</p>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">{tr('图片尺寸')}</p>
                                             <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
-                                                {result.dimensions ? `${result.dimensions.width} x ${result.dimensions.height}` : '未读取'}
+                                                {result.dimensions ? `${result.dimensions.width} x ${result.dimensions.height}` : tr('未读取')}
                                             </p>
                                         </div>
                                         <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40">
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">识别格式</p>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">{tr('识别格式')}</p>
                                             <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{result.file.detectedType}</p>
                                         </div>
                                         <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40">
-                                            <p className="text-xs text-gray-500 dark:text-gray-400">检测分数</p>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">{tr('检测分数')}</p>
                                             <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{result.score}/100</p>
                                         </div>
                                     </div>
@@ -758,18 +763,23 @@ const AIImageDetectionTool: React.FC = () => {
 
                                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                             <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900/40">
-                                                <p className="text-xs text-gray-500 dark:text-gray-400">生成方判断</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">{tr('生成方判断')}</p>
                                                 <p className="mt-1 text-base font-bold text-gray-900 dark:text-white">
-                                                    {result.provider?.name ?? '暂未识别'}
+                                                    {result.provider?.name ?? tr('暂未识别')}
                                                 </p>
                                                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                                    {result.provider ? `${result.provider.confidence}置信度 · ${result.provider.reason}` : '没有命中足够明确的厂商字符串'}
+                                                    {result.provider
+                                                        ? tr('{confidence}置信度 · {reason}', {
+                                                            confidence: result.provider.confidence,
+                                                            reason: result.provider.reason,
+                                                        })
+                                                        : tr('没有命中足够明确的厂商字符串')}
                                                 </p>
                                             </div>
                                             <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900/40">
-                                                <p className="text-xs text-gray-500 dark:text-gray-400">修改时间</p>
-                                                <p className="mt-1 text-base font-bold text-gray-900 dark:text-white">{formatDateTime(result.file.lastModified)}</p>
-                                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">未发现标识不等于图片一定由相机拍摄</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">{tr('修改时间')}</p>
+                                                <p className="mt-1 text-base font-bold text-gray-900 dark:text-white">{tr(formatDateTime(result.file.lastModified))}</p>
+                                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{tr('未发现标识不等于图片一定由相机拍摄')}</p>
                                             </div>
                                         </div>
 
@@ -790,13 +800,13 @@ const AIImageDetectionTool: React.FC = () => {
 
                                         <div className="flex flex-col gap-3">
                                             <div className="flex items-center justify-between gap-3">
-                                                <h3 className="text-base font-bold text-gray-900 dark:text-white">判定证据</h3>
+                                                <h3 className="text-base font-bold text-gray-900 dark:text-white">{tr('判定证据')}</h3>
                                                 <button
                                                     onClick={handleCopy}
                                                     className="flex h-9 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
                                                 >
                                                     <span className="material-symbols-outlined text-lg">{copied ? 'check' : 'content_copy'}</span>
-                                                    {copied ? '已复制' : '复制报告'}
+                                                    {copied ? tr('已复制') : tr('复制报告')}
                                                 </button>
                                             </div>
 
@@ -821,14 +831,14 @@ const AIImageDetectionTool: React.FC = () => {
                                                 </div>
                                             ) : (
                                                 <div className="rounded-lg border border-gray-200 bg-white p-6 text-center dark:border-gray-700 dark:bg-gray-900/40">
-                                                    <p className="text-sm text-gray-500 dark:text-gray-400">没有发现可用于判断 AI 来源的 metadata 证据</p>
+                                                    <p className="text-sm text-gray-500 dark:text-gray-400">{tr('没有发现可用于判断 AI 来源的 metadata 证据')}</p>
                                                 </div>
                                             )}
                                         </div>
 
                                         {result.termHits.length > 0 && (
                                             <details className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900/40">
-                                                <summary className="cursor-pointer text-sm font-bold text-gray-900 dark:text-white">字符串命中位置</summary>
+                                                <summary className="cursor-pointer text-sm font-bold text-gray-900 dark:text-white">{tr('字符串命中位置')}</summary>
                                                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                     {result.termHits.map((hit, index) => (
                                                         <div key={`${hit.label}-${hit.term}-${index}`} className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800/60">
@@ -846,7 +856,7 @@ const AIImageDetectionTool: React.FC = () => {
                                     <div className="flex flex-1 items-center justify-center">
                                         <div className="flex flex-col items-center gap-3 text-gray-500 dark:text-gray-400">
                                             <div className="spinner" style={{ width: '32px', height: '32px', borderWidth: '3px', borderTopColor: '#607AFB' }}></div>
-                                            <p className="text-sm">正在分析图片来源...</p>
+                                            <p className="text-sm">{tr('正在分析图片来源...')}</p>
                                         </div>
                                     </div>
                                 )}

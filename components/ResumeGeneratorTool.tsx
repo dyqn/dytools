@@ -10,16 +10,17 @@ import {
     Svg,
     Path,
 } from '@react-pdf/renderer';
+import { useI18n, useTr } from '../src/i18n/react';
 
 Font.register({
     family: 'NotoSansSC',
     fonts: [
         {
-            src: './fonts/NotoSansSC-Regular.ttf',
+            src: '/fonts/NotoSansSC-Regular.ttf',
             fontWeight: 'normal'
         },
         {
-            src: './fonts/NotoSansSC-Bold.ttf',
+            src: '/fonts/NotoSansSC-Bold.ttf',
             fontWeight: 'bold'
         },
     ],
@@ -222,6 +223,106 @@ const sampleResumeData: ResumeData = {
     ],
 };
 
+// 示例数据（英文）
+const sampleResumeDataEn: ResumeData = {
+    personal: {
+        name: 'zstar',
+        title: 'AI Full-Stack Engineer',
+        phone: '138-0000-0000',
+        email: 'zstar1003@163.com',
+        location: 'Xi\u2019an, China',
+        website: 'github.com/zstar1003',
+    },
+    education: [
+        {
+            id: '1',
+            school: 'Xidian University',
+            degree: 'B.Eng.',
+            major: 'Artificial Intelligence',
+            gpa: '3.8/4.0',
+            startDate: '2019.09',
+            endDate: '2023.06',
+            descriptions: ['Core courses: Data Structures, Algorithm Design, Operating Systems, Computer Networks', 'First-class scholarship and Outstanding Graduate award'],
+        },
+        {
+            id: '2',
+            school: 'Xidian University',
+            degree: 'M.Sc.',
+            major: 'Computer Science and Technology',
+            gpa: '3.8/4.0',
+            startDate: '2023.09',
+            endDate: '2026.06',
+            descriptions: ['Core courses: Data Structures, Algorithm Design, Operating Systems, Computer Networks', 'First-class scholarship and Outstanding Graduate award'],
+        },
+    ],
+    experience: [
+        {
+            id: '1',
+            company: 'Huawei',
+            position: 'AI Application Engineer',
+            location: 'Shanghai',
+            startDate: '2021.06',
+            endDate: 'Present',
+            descriptions: [
+                'Led front-end architecture and development for the Huawei Cloud platform, serving over 5 million daily active users',
+                'Led a front-end performance project, cutting page load time by 40% and first-screen rendering time by 50%',
+                'Built the front-end component library and engineering toolchain, improving team productivity by 30%',
+            ],
+        },
+        {
+            id: '2',
+            company: 'Alibaba',
+            position: 'Algorithm Engineer',
+            location: 'Hangzhou',
+            startDate: '2019.07',
+            endDate: '2021.05',
+            descriptions: [
+                'Contributed to the Taobao merchant console, owning core modules such as order management and data analytics',
+                'Refactored a legacy system with React + TypeScript, greatly improving maintainability',
+            ],
+        },
+    ],
+    projects: [
+        {
+            id: '1',
+            name: 'Open-source tool site FreeTool',
+            date: '2025.11 - Present',
+            descriptions: [
+                'A tool site built with React 18 and TypeScript',
+                '100+ GitHub stars',
+                'Supports theme customization, internationalization, and accessibility',
+            ],
+        },
+        {
+            id: '2',
+            name: 'Open-source software FreePDF',
+            date: '2025.9 - Present',
+            descriptions: [
+                'A bilingual PDF reader built with PDFMathTranslate and Python',
+                '300+ GitHub stars',
+                'Translates PDFs in many languages into Chinese and supports LLM-powered Q&A over document content',
+            ],
+        },
+        {
+            id: '3',
+            name: 'Open-source software FreeTex',
+            date: '2025.9 - Present',
+            descriptions: [
+                'A smart formula recognition tool built with UniMERNet and Python',
+                '500+ GitHub stars',
+                'Recognizes math formulas in images and converts them into editable LaTeX',
+            ],
+        },
+    ],
+    skills: [
+        { category: 'Front-end', items: 'React, Vue, TypeScript, JavaScript, HTML5, CSS3, Webpack, Vite' },
+        { category: 'Back-end', items: 'Node.js, Express, MongoDB, MySQL, Redis' },
+        { category: 'Dev tools', items: 'Git, Docker, Jenkins, VS Code, Figma' },
+        { category: 'AI tools', items: 'TensorFlow, PyTorch, OpenAI GPT, Hugging Face, Scikit-learn' },
+        { category: 'Marketing tools', items: 'Google Analytics, SEMrush, HubSpot, Mailchimp, Hootsuite' },
+    ],
+};
+
 type SectionType = 'personal' | 'education' | 'experience' | 'projects' | 'skills';
 
 // PDF 样式
@@ -368,6 +469,7 @@ interface ResumePDFProps {
 }
 
 const ResumePDFDocument: React.FC<ResumePDFProps> = ({ resumeData, themeColor, fontSize }) => {
+    const tr = useTr();
     const styles = createPdfStyles(themeColor, fontSize);
     const { personal, education, experience, projects, skills } = resumeData;
 
@@ -376,7 +478,7 @@ const ResumePDFDocument: React.FC<ResumePDFProps> = ({ resumeData, themeColor, f
             <Page size="A4" style={styles.page}>
                 {/* 头部信息 */}
                 <View style={styles.header}>
-                    <Text style={styles.name}>{personal.name || '您的姓名'}</Text>
+                    <Text style={styles.name}>{personal.name || tr('您的姓名')}</Text>
                     {personal.title && <Text style={styles.title}>{personal.title}</Text>}
                     <View style={styles.contactRow}>
                         {personal.phone && (
@@ -409,7 +511,7 @@ const ResumePDFDocument: React.FC<ResumePDFProps> = ({ resumeData, themeColor, f
                 {/* 教育经历 */}
                 {education.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>教育经历</Text>
+                        <Text style={styles.sectionTitle}>{tr('教育经历')}</Text>
                         {education.map((edu) => (
                             <View key={edu.id} style={styles.entryContainer}>
                                 <View style={styles.entryHeader}>
@@ -437,7 +539,7 @@ const ResumePDFDocument: React.FC<ResumePDFProps> = ({ resumeData, themeColor, f
                 {/* 工作经验 */}
                 {experience.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>工作经验</Text>
+                        <Text style={styles.sectionTitle}>{tr('工作经验')}</Text>
                         {experience.map((exp) => (
                             <View key={exp.id} style={styles.entryContainer}>
                                 <View style={styles.entryHeader}>
@@ -465,7 +567,7 @@ const ResumePDFDocument: React.FC<ResumePDFProps> = ({ resumeData, themeColor, f
                 {/* 项目经历 */}
                 {projects.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>项目经历</Text>
+                        <Text style={styles.sectionTitle}>{tr('项目经历')}</Text>
                         {projects.map((proj) => (
                             <View key={proj.id} style={styles.entryContainer}>
                                 <View style={styles.entryHeader}>
@@ -490,10 +592,10 @@ const ResumePDFDocument: React.FC<ResumePDFProps> = ({ resumeData, themeColor, f
                 {/* 专业技能 */}
                 {skills.length > 0 && (
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>专业技能</Text>
+                        <Text style={styles.sectionTitle}>{tr('专业技能')}</Text>
                         {skills.map((skill, idx) => (
                             <View key={idx} style={styles.skillRow}>
-                                <Text style={styles.skillCategory}>{skill.category}：</Text>
+                                <Text style={styles.skillCategory}>{skill.category}{tr('：')}</Text>
                                 <Text style={styles.skillItems}>{skill.items}</Text>
                             </View>
                         ))}
@@ -512,6 +614,7 @@ interface ResumePreviewProps {
 }
 
 const ResumePreview: React.FC<ResumePreviewProps> = ({ resumeData, themeColor, fontSize }) => {
+    const tr = useTr();
     const { personal, education, experience, projects, skills } = resumeData;
 
     const sectionTitleStyle: React.CSSProperties = {
@@ -544,7 +647,7 @@ const ResumePreview: React.FC<ResumePreviewProps> = ({ resumeData, themeColor, f
             {/* 头部信息 */}
             <div style={{ textAlign: 'center', marginBottom: '10pt' }}>
                 <div style={{ fontSize: `${fontSize + 10}pt`, fontWeight: 700, color: '#1a1a1a', marginBottom: '2pt' }}>
-                    {personal.name || '您的姓名'}
+                    {personal.name || tr('您的姓名')}
                 </div>
                 {personal.title && (
                     <div style={{ fontSize: `${fontSize}pt`, color: '#666666', marginBottom: '5pt' }}>
@@ -582,7 +685,7 @@ const ResumePreview: React.FC<ResumePreviewProps> = ({ resumeData, themeColor, f
             {/* 教育经历 */}
             {education.length > 0 && (
                 <div style={{ marginBottom: '8pt' }}>
-                    <div style={sectionTitleStyle}>教育经历</div>
+                    <div style={sectionTitleStyle}>{tr('教育经历')}</div>
                     {education.map((edu) => (
                         <div key={edu.id} style={{ marginBottom: '6pt' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '1pt' }}>
@@ -610,7 +713,7 @@ const ResumePreview: React.FC<ResumePreviewProps> = ({ resumeData, themeColor, f
             {/* 工作经验 */}
             {experience.length > 0 && (
                 <div style={{ marginBottom: '8pt' }}>
-                    <div style={sectionTitleStyle}>工作经验</div>
+                    <div style={sectionTitleStyle}>{tr('工作经验')}</div>
                     {experience.map((exp) => (
                         <div key={exp.id} style={{ marginBottom: '6pt' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '1pt' }}>
@@ -638,7 +741,7 @@ const ResumePreview: React.FC<ResumePreviewProps> = ({ resumeData, themeColor, f
             {/* 项目经历 */}
             {projects.length > 0 && (
                 <div style={{ marginBottom: '8pt' }}>
-                    <div style={sectionTitleStyle}>项目经历</div>
+                    <div style={sectionTitleStyle}>{tr('项目经历')}</div>
                     {projects.map((proj) => (
                         <div key={proj.id} style={{ marginBottom: '6pt' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '1pt' }}>
@@ -663,10 +766,10 @@ const ResumePreview: React.FC<ResumePreviewProps> = ({ resumeData, themeColor, f
             {/* 专业技能 */}
             {skills.length > 0 && (
                 <div style={{ marginBottom: '8pt' }}>
-                    <div style={sectionTitleStyle}>专业技能</div>
+                    <div style={sectionTitleStyle}>{tr('专业技能')}</div>
                     {skills.map((skill, idx) => (
                         <div key={idx} style={{ display: 'flex', marginBottom: '3pt', fontSize: `${fontSize - 1}pt` }}>
-                            <span style={{ fontWeight: 600, color: '#1a1a1a' }}>{skill.category}：</span>
+                            <span style={{ fontWeight: 600, color: '#1a1a1a' }}>{skill.category}{tr('：')}</span>
                             <span style={{ color: '#444444', flex: 1 }}>{skill.items}</span>
                         </div>
                     ))}
@@ -677,6 +780,7 @@ const ResumePreview: React.FC<ResumePreviewProps> = ({ resumeData, themeColor, f
 };
 
 const ResumeGeneratorTool: React.FC = () => {
+    const { lang, tr } = useI18n();
     const [resumeData, setResumeData] = useState<ResumeData>(loadResumeData);
     const [activeSection, setActiveSection] = useState<SectionType>('personal');
     const [themeColor, setThemeColor] = useState('#0ea5e9');
@@ -724,8 +828,8 @@ const ResumeGeneratorTool: React.FC = () => {
 
     // 加载示例数据
     const loadSampleData = useCallback(() => {
-        setResumeData(sampleResumeData);
-    }, []);
+        setResumeData(lang === 'en' ? sampleResumeDataEn : sampleResumeData);
+    }, [lang]);
 
     // 清空数据
     const clearData = useCallback(() => {
@@ -867,18 +971,18 @@ const ResumeGeneratorTool: React.FC = () => {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = resumeData.personal.name ? `${resumeData.personal.name}_简历.pdf` : '简历.pdf';
+            a.download = resumeData.personal.name ? `${resumeData.personal.name}_${tr('简历')}.pdf` : `${tr('简历')}.pdf`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         } catch (error) {
             console.error('PDF 导出失败:', error);
-            alert('PDF 导出失败，请重试');
+            alert(tr('PDF 导出失败，请重试'));
         } finally {
             setIsExporting(false);
         }
-    }, [resumeData, themeColor, bodyFontSize]);
+    }, [resumeData, themeColor, bodyFontSize, tr]);
 
     const sections: { id: SectionType; name: string; icon: string }[] = [
         { id: 'personal', name: '基本信息', icon: 'person' },
@@ -892,10 +996,10 @@ const ResumeGeneratorTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-6">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    简历生成器
+                    {tr('简历生成器')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    参考 OpenResume 设计，创建专业的 ATS 友好简历
+                    {tr('参考 OpenResume 设计，创建专业的 ATS 友好简历')}
                 </p>
             </div>
 
@@ -910,20 +1014,20 @@ const ResumeGeneratorTool: React.FC = () => {
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                             >
                                 <span className="material-symbols-outlined text-base">auto_fix</span>
-                                加载示例
+                                {tr('加载示例')}
                             </button>
                             <button
                                 onClick={clearData}
                                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                             >
                                 <span className="material-symbols-outlined text-base">delete</span>
-                                清空
+                                {tr('清空')}
                             </button>
                         </div>
                         <div className="flex items-center gap-4">
                             {/* 字号选择 */}
                             <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-500">字号</span>
+                                <span className="text-xs text-gray-500">{tr('字号')}</span>
                                 <input
                                     type="number"
                                     min="8"
@@ -936,7 +1040,7 @@ const ResumeGeneratorTool: React.FC = () => {
                             </div>
                             {/* 主题色 */}
                             <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-500">主题</span>
+                                <span className="text-xs text-gray-500">{tr('主题')}</span>
                                 <div className="flex items-center gap-1.5">
                                     {['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#1a1a1a'].map((color) => (
                                         <button
@@ -966,7 +1070,7 @@ const ResumeGeneratorTool: React.FC = () => {
                                 }`}
                             >
                                 <span className="material-symbols-outlined text-lg">{section.icon}</span>
-                                {section.name}
+                                {tr(section.name)}
                             </button>
                         ))}
                     </div>
@@ -977,12 +1081,12 @@ const ResumeGeneratorTool: React.FC = () => {
                         {activeSection === 'personal' && (
                             <div className="space-y-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <FormInput label="姓名" value={resumeData.personal.name} onChange={(v) => updatePersonal('name', v)} placeholder="张三" />
-                                    <FormInput label="职位" value={resumeData.personal.title} onChange={(v) => updatePersonal('title', v)} placeholder="高级前端工程师" />
-                                    <FormInput label="电话" value={resumeData.personal.phone} onChange={(v) => updatePersonal('phone', v)} placeholder="138-0000-0000" />
-                                    <FormInput label="邮箱" value={resumeData.personal.email} onChange={(v) => updatePersonal('email', v)} placeholder="email@example.com" />
-                                    <FormInput label="所在地" value={resumeData.personal.location} onChange={(v) => updatePersonal('location', v)} placeholder="北京市" />
-                                    <FormInput label="网站/GitHub" value={resumeData.personal.website} onChange={(v) => updatePersonal('website', v)} placeholder="github.com/username" />
+                                    <FormInput label={tr('姓名')} value={resumeData.personal.name} onChange={(v) => updatePersonal('name', v)} placeholder={tr('张三')} />
+                                    <FormInput label={tr('职位')} value={resumeData.personal.title} onChange={(v) => updatePersonal('title', v)} placeholder={tr('高级前端工程师')} />
+                                    <FormInput label={tr('电话')} value={resumeData.personal.phone} onChange={(v) => updatePersonal('phone', v)} placeholder="138-0000-0000" />
+                                    <FormInput label={tr('邮箱')} value={resumeData.personal.email} onChange={(v) => updatePersonal('email', v)} placeholder="email@example.com" />
+                                    <FormInput label={tr('所在地')} value={resumeData.personal.location} onChange={(v) => updatePersonal('location', v)} placeholder={tr('北京市')} />
+                                    <FormInput label={tr('网站/GitHub')} value={resumeData.personal.website} onChange={(v) => updatePersonal('website', v)} placeholder="github.com/username" />
                                 </div>
                             </div>
                         )}
@@ -991,29 +1095,29 @@ const ResumeGeneratorTool: React.FC = () => {
                         {activeSection === 'education' && (
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">添加您的教育背景</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">{tr('添加您的教育背景')}</p>
                                     <button onClick={addEducation} className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 rounded-lg">
-                                        <span className="material-symbols-outlined text-lg">add</span>添加
+                                        <span className="material-symbols-outlined text-lg">add</span>{tr('添加')}
                                     </button>
                                 </div>
                                 {resumeData.education.length === 0 ? (
-                                    <EmptyState icon="school" text="点击添加按钮添加教育经历" />
+                                    <EmptyState icon="school" text={tr('点击添加按钮添加教育经历')} />
                                 ) : (
                                     resumeData.education.map((edu, idx) => (
-                                        <FormCard key={edu.id} title={`教育经历 ${idx + 1}`} onDelete={() => removeEducation(edu.id)}>
+                                        <FormCard key={edu.id} title={tr('教育经历 {n}', { n: idx + 1 })} onDelete={() => removeEducation(edu.id)}>
                                             <div className="grid grid-cols-2 gap-3">
-                                                <FormInput label="学校" value={edu.school} onChange={(v) => updateEducation(edu.id, 'school', v)} placeholder="北京大学" />
-                                                <FormInput label="学历" value={edu.degree} onChange={(v) => updateEducation(edu.id, 'degree', v)} placeholder="本科" />
-                                                <FormInput label="专业" value={edu.major} onChange={(v) => updateEducation(edu.id, 'major', v)} placeholder="计算机科学" />
+                                                <FormInput label={tr('学校')} value={edu.school} onChange={(v) => updateEducation(edu.id, 'school', v)} placeholder={tr('北京大学')} />
+                                                <FormInput label={tr('学历')} value={edu.degree} onChange={(v) => updateEducation(edu.id, 'degree', v)} placeholder={tr('本科')} />
+                                                <FormInput label={tr('专业')} value={edu.major} onChange={(v) => updateEducation(edu.id, 'major', v)} placeholder={tr('计算机科学')} />
                                                 <FormInput label="GPA" value={edu.gpa} onChange={(v) => updateEducation(edu.id, 'gpa', v)} placeholder="3.8/4.0" />
-                                                <FormInput label="开始时间" value={edu.startDate} onChange={(v) => updateEducation(edu.id, 'startDate', v)} placeholder="2019.09" />
-                                                <FormInput label="结束时间" value={edu.endDate} onChange={(v) => updateEducation(edu.id, 'endDate', v)} placeholder="2023.06" />
+                                                <FormInput label={tr('开始时间')} value={edu.startDate} onChange={(v) => updateEducation(edu.id, 'startDate', v)} placeholder="2019.09" />
+                                                <FormInput label={tr('结束时间')} value={edu.endDate} onChange={(v) => updateEducation(edu.id, 'endDate', v)} placeholder="2023.06" />
                                             </div>
                                             <BulletListInput
-                                                label="描述（每行一条）"
+                                                label={tr('描述（每行一条）')}
                                                 value={edu.descriptions}
                                                 onChange={(v) => updateEducation(edu.id, 'descriptions', v)}
-                                                placeholder="主修课程、获奖情况等"
+                                                placeholder={tr('主修课程、获奖情况等')}
                                             />
                                         </FormCard>
                                     ))
@@ -1025,30 +1129,30 @@ const ResumeGeneratorTool: React.FC = () => {
                         {activeSection === 'experience' && (
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">添加您的工作经历</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">{tr('添加您的工作经历')}</p>
                                     <button onClick={addExperience} className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 rounded-lg">
-                                        <span className="material-symbols-outlined text-lg">add</span>添加
+                                        <span className="material-symbols-outlined text-lg">add</span>{tr('添加')}
                                     </button>
                                 </div>
                                 {resumeData.experience.length === 0 ? (
-                                    <EmptyState icon="work" text="点击添加按钮添加工作经验" />
+                                    <EmptyState icon="work" text={tr('点击添加按钮添加工作经验')} />
                                 ) : (
                                     resumeData.experience.map((exp, idx) => (
-                                        <FormCard key={exp.id} title={`工作经验 ${idx + 1}`} onDelete={() => removeExperience(exp.id)}>
+                                        <FormCard key={exp.id} title={tr('工作经验 {n}', { n: idx + 1 })} onDelete={() => removeExperience(exp.id)}>
                                             <div className="grid grid-cols-2 gap-3">
-                                                <FormInput label="公司" value={exp.company} onChange={(v) => updateExperience(exp.id, 'company', v)} placeholder="字节跳动" />
-                                                <FormInput label="职位" value={exp.position} onChange={(v) => updateExperience(exp.id, 'position', v)} placeholder="高级工程师" />
-                                                <FormInput label="地点" value={exp.location} onChange={(v) => updateExperience(exp.id, 'location', v)} placeholder="北京" />
+                                                <FormInput label={tr('公司')} value={exp.company} onChange={(v) => updateExperience(exp.id, 'company', v)} placeholder={tr('字节跳动')} />
+                                                <FormInput label={tr('职位')} value={exp.position} onChange={(v) => updateExperience(exp.id, 'position', v)} placeholder={tr('高级工程师')} />
+                                                <FormInput label={tr('地点')} value={exp.location} onChange={(v) => updateExperience(exp.id, 'location', v)} placeholder={tr('北京')} />
                                                 <div className="flex gap-2">
-                                                    <FormInput label="开始" value={exp.startDate} onChange={(v) => updateExperience(exp.id, 'startDate', v)} placeholder="2021.06" />
-                                                    <FormInput label="结束" value={exp.endDate} onChange={(v) => updateExperience(exp.id, 'endDate', v)} placeholder="至今" />
+                                                    <FormInput label={tr('开始')} value={exp.startDate} onChange={(v) => updateExperience(exp.id, 'startDate', v)} placeholder="2021.06" />
+                                                    <FormInput label={tr('结束')} value={exp.endDate} onChange={(v) => updateExperience(exp.id, 'endDate', v)} placeholder={tr('至今')} />
                                                 </div>
                                             </div>
                                             <BulletListInput
-                                                label="工作描述（每行一条，使用数据量化成果）"
+                                                label={tr('工作描述（每行一条，使用数据量化成果）')}
                                                 value={exp.descriptions}
                                                 onChange={(v) => updateExperience(exp.id, 'descriptions', v)}
-                                                placeholder="负责xxx项目开发，实现了xxx功能，提升了xxx%"
+                                                placeholder={tr('负责xxx项目开发，实现了xxx功能，提升了xxx%')}
                                             />
                                         </FormCard>
                                     ))
@@ -1060,25 +1164,25 @@ const ResumeGeneratorTool: React.FC = () => {
                         {activeSection === 'projects' && (
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">添加您的项目经历</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">{tr('添加您的项目经历')}</p>
                                     <button onClick={addProject} className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 rounded-lg">
-                                        <span className="material-symbols-outlined text-lg">add</span>添加
+                                        <span className="material-symbols-outlined text-lg">add</span>{tr('添加')}
                                     </button>
                                 </div>
                                 {resumeData.projects.length === 0 ? (
-                                    <EmptyState icon="folder" text="点击添加按钮添加项目经历" />
+                                    <EmptyState icon="folder" text={tr('点击添加按钮添加项目经历')} />
                                 ) : (
                                     resumeData.projects.map((proj, idx) => (
-                                        <FormCard key={proj.id} title={`项目 ${idx + 1}`} onDelete={() => removeProject(proj.id)}>
+                                        <FormCard key={proj.id} title={tr('项目 {n}', { n: idx + 1 })} onDelete={() => removeProject(proj.id)}>
                                             <div className="grid grid-cols-2 gap-3">
-                                                <FormInput label="项目名称" value={proj.name} onChange={(v) => updateProject(proj.id, 'name', v)} placeholder="开源组件库" />
-                                                <FormInput label="时间" value={proj.date} onChange={(v) => updateProject(proj.id, 'date', v)} placeholder="2023.01 - 至今" />
+                                                <FormInput label={tr('项目名称')} value={proj.name} onChange={(v) => updateProject(proj.id, 'name', v)} placeholder={tr('开源组件库')} />
+                                                <FormInput label={tr('时间')} value={proj.date} onChange={(v) => updateProject(proj.id, 'date', v)} placeholder={tr('2023.01 - 至今')} />
                                             </div>
                                             <BulletListInput
-                                                label="项目描述（每行一条）"
+                                                label={tr('项目描述（每行一条）')}
                                                 value={proj.descriptions}
                                                 onChange={(v) => updateProject(proj.id, 'descriptions', v)}
-                                                placeholder="项目简介、技术栈、您的职责和成果"
+                                                placeholder={tr('项目简介、技术栈、您的职责和成果')}
                                             />
                                         </FormCard>
                                     ))
@@ -1090,27 +1194,27 @@ const ResumeGeneratorTool: React.FC = () => {
                         {activeSection === 'skills' && (
                             <div className="space-y-4">
                                 <div className="flex justify-between items-center">
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">按类别添加您的技能</p>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400">{tr('按类别添加您的技能')}</p>
                                     <button onClick={addSkillCategory} className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 rounded-lg">
-                                        <span className="material-symbols-outlined text-lg">add</span>添加分类
+                                        <span className="material-symbols-outlined text-lg">add</span>{tr('添加分类')}
                                     </button>
                                 </div>
                                 {resumeData.skills.length === 0 ? (
-                                    <EmptyState icon="psychology" text="点击添加分类按钮添加技能" />
+                                    <EmptyState icon="psychology" text={tr('点击添加分类按钮添加技能')} />
                                 ) : (
                                     resumeData.skills.map((skill, idx) => (
                                         <div key={idx} className="flex gap-3 items-start p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                                             <div className="shrink-0 w-28">
                                                 <FormInput
-                                                    label="分类名"
+                                                    label={tr('分类名')}
                                                     value={skill.category}
                                                     onChange={(v) => updateSkill(idx, 'category', v)}
-                                                    placeholder="前端开发"
+                                                    placeholder={tr('前端开发')}
                                                 />
                                             </div>
                                             <div className="flex-1">
                                                 <FormInput
-                                                    label="技能列表（用逗号分隔）"
+                                                    label={tr('技能列表（用逗号分隔）')}
                                                     value={skill.items}
                                                     onChange={(v) => updateSkill(idx, 'items', v)}
                                                     placeholder="React, Vue, TypeScript"
@@ -1138,12 +1242,12 @@ const ResumeGeneratorTool: React.FC = () => {
                         {isExporting ? (
                             <>
                                 <div className="w-5 h-5 border-2 border-white dark:border-gray-900 border-t-transparent rounded-full animate-spin"></div>
-                                导出中...
+                                {tr('导出中...')}
                             </>
                         ) : (
                             <>
                                 <span className="material-symbols-outlined">download</span>
-                                导出 PDF
+                                {tr('导出 PDF')}
                             </>
                         )}
                     </button>
@@ -1152,7 +1256,7 @@ const ResumeGeneratorTool: React.FC = () => {
                 {/* 右侧预览区 */}
                 <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-900 overflow-hidden flex flex-col h-[850px] self-start sticky top-4">
                     <div className="bg-white dark:bg-gray-800 px-4 py-2 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between shrink-0">
-                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">实时预览</span>
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{tr('实时预览')}</span>
                         <span className="text-xs text-gray-500">A4 ({Math.round(previewScale * 100)}%)</span>
                     </div>
                     <div

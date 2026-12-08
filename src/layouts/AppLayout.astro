@@ -1,0 +1,94 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Sidebar from '../components/layout/Sidebar.astro';
+import BottomNav from '../components/layout/BottomNav.astro';
+import AboutDialog from '../components/layout/AboutDialog.astro';
+import { t, localizePath, switchLangPath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  keywords?: string[];
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  activeTool?: string | null;
+}
+
+const { lang, activeTool = null, ...seo } = Astro.props;
+const langHref = switchLangPath(Astro.url.pathname, lang === 'zh' ? 'en' : 'zh');
+const homeHref = localizePath('/', lang);
+---
+
+<BaseLayout {...seo} lang={lang}>
+  <div
+    id="app-shell"
+    class="relative flex min-h-screen w-full bg-gray-50 dark:bg-gray-900"
+    data-lang={lang}
+    data-active-tool={activeTool ?? ''}
+  >
+    <Sidebar lang={lang} activeTool={activeTool} langHref={langHref} />
+    <BottomNav lang={lang} activeTool={activeTool} langHref={langHref} />
+
+    <main class="flex-1 p-6 pb-20 sm:p-8 md:p-10">
+      {
+        activeTool && (
+          <div class="mb-4 flex items-center justify-between">
+            <a
+              href={homeHref}
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-primary dark:text-gray-400 dark:hover:text-primary"
+            >
+              <span class="material-symbols-outlined text-lg">arrow_back</span>
+              {t(lang, 'backToAll')}
+            </a>
+            <button
+              type="button"
+              id="favorite-toggle"
+              data-tool-id={activeTool}
+              class="favorite-btn inline-flex items-center gap-1.5 rounded-lg border border-border-light px-3 py-1.5 text-sm font-medium text-gray-500 transition-colors hover:border-primary/40 hover:text-primary dark:border-border-dark dark:text-gray-400 dark:hover:text-primary"
+              aria-pressed="false"
+            >
+              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+              </svg>
+              <span data-favorite-label>{t(lang, 'favorite')}</span>
+            </button>
+          </div>
+        )
+      }
+      <slot />
+    </main>
+  </div>
+
+  <AboutDialog lang={lang} />
+
+  <!-- 工具右键菜单 -->
+  <div
+    id="context-menu"
+    hidden
+    class="fixed z-50 min-w-[140px] rounded-lg border border-gray-200 bg-white py-1 shadow-xl dark:border-gray-700 dark:bg-gray-800"
+  >
+    <button
+      type="button"
+      data-context-action="pin"
+      class="flex w-full items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+    >
+      <span class="material-symbols-outlined text-lg text-amber-500">push_pin</span>
+      <span>{t(lang, 'pin')}</span>
+    </button>
+    <button
+      type="button"
+      data-context-action="unpin"
+      hidden
+      class="flex w-full items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+    >
+      <span class="material-symbols-outlined text-lg">push_pin</span>
+      <span>{t(lang, 'unpin')}</span>
+    </button>
+  </div>
+
+  <script>
+    import '../scripts/shell';
+  </script>
+</BaseLayout>

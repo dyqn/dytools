@@ -1,0 +1,20 @@
+---
+import { t, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-200/50 dark:text-gray-400 dark:hover:bg-gray-700/50"
+  title={t(lang, 'themeToDark')}
+  aria-label={t(lang, 'themeToDark')}
+>
+  <span class="material-symbols-outlined theme-icon-light text-xl">light_mode</span>
+  <span class="material-symbols-outlined theme-icon-dark text-xl">dark_mode</span>
+</button>

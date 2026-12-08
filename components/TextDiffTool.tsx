@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import mammoth from 'mammoth';
+import { useTr } from '../src/i18n/react';
 
 interface DiffLine {
     type: 'same' | 'added' | 'removed' | 'modified';
@@ -10,6 +11,7 @@ interface DiffLine {
 }
 
 const TextDiffTool: React.FC = () => {
+    const tr = useTr();
     const [leftText, setLeftText] = useState<string>('');
     const [rightText, setRightText] = useState<string>('');
     const [diffResult, setDiffResult] = useState<DiffLine[]>([]);
@@ -168,7 +170,7 @@ const TextDiffTool: React.FC = () => {
                     }
                 } catch (error) {
                     console.error('Failed to parse Word document:', error);
-                    alert('解析 Word 文档失败，请确保文件格式正确');
+                    alert(tr('解析 Word 文档失败，请确保文件格式正确'));
                 }
             };
             reader.readAsArrayBuffer(file);
@@ -300,8 +302,8 @@ const TextDiffTool: React.FC = () => {
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">文本差异对比</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">对比两段文本的差异，支持直接编辑、上传文件或 Word 文档。</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('文本差异对比')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('对比两段文本的差异，支持直接编辑、上传文件或 Word 文档。')}</p>
             </div>
 
             {/* 全局通知 */}
@@ -309,7 +311,7 @@ const TextDiffTool: React.FC = () => {
                 <div className={`fixed top-8 left-1/2 -translate-x-1/2 z-50 ${isNotificationFadingOut ? 'animate-fade-out-up' : 'animate-fade-in-down'}`}>
                     <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
                         <span className="material-symbols-outlined text-xl">check_circle</span>
-                        <span className="font-medium">已复制{copyTarget === 'left' ? '左侧' : '右侧'}文本到剪贴板!</span>
+                        <span className="font-medium">{tr('已复制{side}文本到剪贴板!', { side: copyTarget === 'left' ? tr('左侧') : tr('右侧') })}</span>
                     </div>
                 </div>
             )}
@@ -320,23 +322,23 @@ const TextDiffTool: React.FC = () => {
                     <div className="flex items-center gap-6 text-sm flex-wrap">
                         <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-lg text-gray-600 dark:text-gray-400">insert_chart</span>
-                            <span className="text-gray-700 dark:text-gray-300 font-medium">差异统计:</span>
+                            <span className="text-gray-700 dark:text-gray-300 font-medium">{tr('差异统计:')}</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <span className="text-green-600 dark:text-green-400 font-semibold">{stats.added}</span>
-                            <span className="text-gray-500 dark:text-gray-400">行新增</span>
+                            <span className="text-gray-500 dark:text-gray-400">{tr('行新增')}</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <span className="text-red-600 dark:text-red-400 font-semibold">{stats.removed}</span>
-                            <span className="text-gray-500 dark:text-gray-400">行删除</span>
+                            <span className="text-gray-500 dark:text-gray-400">{tr('行删除')}</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <span className="text-orange-600 dark:text-orange-400 font-semibold">{stats.modified}</span>
-                            <span className="text-gray-500 dark:text-gray-400">行修改</span>
+                            <span className="text-gray-500 dark:text-gray-400">{tr('行修改')}</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <span className="text-gray-600 dark:text-gray-400 font-semibold">{stats.same}</span>
-                            <span className="text-gray-500 dark:text-gray-400">行相同</span>
+                            <span className="text-gray-500 dark:text-gray-400">{tr('行相同')}</span>
                         </div>
                     </div>
                 </div>
@@ -352,7 +354,7 @@ const TextDiffTool: React.FC = () => {
                             <div className="flex items-center justify-between">
                                 <h3 className="text-gray-900 dark:text-white text-sm font-semibold leading-normal flex items-center gap-2">
                                     <span className="material-symbols-outlined text-lg">description</span>
-                                    原始文本
+                                    {tr('原始文本')}
                                 </h3>
                                 <div className="flex items-center gap-2">
                                     <button
@@ -360,7 +362,7 @@ const TextDiffTool: React.FC = () => {
                                         className="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-xs font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors whitespace-nowrap"
                                     >
                                         <span className="material-symbols-outlined text-sm">upload_file</span>
-                                        上传
+                                        {tr('上传')}
                                     </button>
                                     <button
                                         onClick={() => handleCopy('left')}
@@ -368,7 +370,7 @@ const TextDiffTool: React.FC = () => {
                                         className="flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-xs font-medium hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                                     >
                                         <span className="material-symbols-outlined text-sm">content_copy</span>
-                                        复制
+                                        {tr('复制')}
                                     </button>
                                 </div>
                             </div>
@@ -378,7 +380,7 @@ const TextDiffTool: React.FC = () => {
                             <div className="flex items-center justify-between">
                                 <h3 className="text-gray-900 dark:text-white text-sm font-semibold leading-normal flex items-center gap-2">
                                     <span className="material-symbols-outlined text-lg">description</span>
-                                    对比文本
+                                    {tr('对比文本')}
                                 </h3>
                                 <div className="flex items-center gap-2">
                                     <button
@@ -386,7 +388,7 @@ const TextDiffTool: React.FC = () => {
                                         className="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-xs font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors whitespace-nowrap"
                                     >
                                         <span className="material-symbols-outlined text-sm">upload_file</span>
-                                        上传
+                                        {tr('上传')}
                                     </button>
                                     <button
                                         onClick={() => handleCopy('right')}
@@ -394,7 +396,7 @@ const TextDiffTool: React.FC = () => {
                                         className="flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-xs font-medium hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                                     >
                                         <span className="material-symbols-outlined text-sm">content_copy</span>
-                                        复制
+                                        {tr('复制')}
                                     </button>
                                 </div>
                             </div>
@@ -484,7 +486,7 @@ const TextDiffTool: React.FC = () => {
                                         overflowY: 'auto',
                                         wordWrap: 'normal'
                                     }}
-                                    placeholder="在此粘贴或输入原始文本..."
+                                    placeholder={tr('在此粘贴或输入原始文本...')}
                                     spellCheck={false}
                                     wrap="off"
                                 />
@@ -550,7 +552,7 @@ const TextDiffTool: React.FC = () => {
                                         overflowY: 'auto',
                                         wordWrap: 'normal'
                                     }}
-                                    placeholder="在此粘贴或输入对比文本..."
+                                    placeholder={tr('在此粘贴或输入对比文本...')}
                                     spellCheck={false}
                                     wrap="off"
                                 />

@@ -131,6 +131,28 @@ export async function downloadModel(
     throw new Error('Failed to download model from all URLs');
 }
 
+// ONNX Runtime 按需加载，避免所有页面都阻塞加载 CDN 脚本
+const ORT_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.0/dist/ort.min.js';
+let ortLoader: Promise<void> | null = null;
+
+function loadOrtRuntime(): Promise<void> {
+    if (window.ort) return Promise.resolve();
+    if (!ortLoader) {
+        ortLoader = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = ORT_SCRIPT_URL;
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => {
+                ortLoader = null;
+                reject(new Error('Failed to load ONNX Runtime'));
+            };
+            document.head.appendChild(script);
+        });
+    }
+    return ortLoader;
+}
+
 // ONNX Session 缓存
 let sessionCache: any = null;
 
@@ -143,6 +165,7 @@ export async function getSession(
     if (sessionCache) return sessionCache;
 
     const modelData = await downloadModel(onProgress);
+    await loadOrtRuntime();
     const ort = window.ort;
 
     // 配置执行提供者

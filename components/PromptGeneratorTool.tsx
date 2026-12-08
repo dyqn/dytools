@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { useI18n } from '../src/i18n/react';
 
 type PromptCategory = 'drawing' | 'video' | 'article' | 'ppt';
 
@@ -354,6 +355,7 @@ const CATEGORY_INFO = {
 };
 
 const PromptGeneratorTool: React.FC = () => {
+    const { lang, tr } = useI18n();
     const [activeCategory, setActiveCategory] = useState<PromptCategory>('drawing');
     const [mainSubject, setMainSubject] = useState<string>('');
     const [selectedModifiers, setSelectedModifiers] = useState<Record<string, Set<string>>>({});
@@ -438,10 +440,10 @@ const PromptGeneratorTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-4 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-1 text-center mb-4">
                 <p className="text-2xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-3xl">
-                    提示词生成器
+                    {tr('提示词生成器')}
                 </p>
                 <p className="text-sm font-normal text-gray-500 dark:text-gray-400">
-                    输入主题，选择修饰项，快速生成专业提示词
+                    {tr('输入主题，选择修饰项，快速生成专业提示词')}
                 </p>
             </div>
 
@@ -463,7 +465,7 @@ const PromptGeneratorTool: React.FC = () => {
                                 <span className="material-symbols-outlined text-lg">
                                     {CATEGORY_INFO[category].icon}
                                 </span>
-                                <span className="hidden sm:inline">{CATEGORY_INFO[category].name}</span>
+                                <span className="hidden sm:inline">{tr(CATEGORY_INFO[category].name)}</span>
                             </button>
                         ))}
                     </div>
@@ -471,13 +473,13 @@ const PromptGeneratorTool: React.FC = () => {
                     {/* 主题输入 */}
                     <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-3">
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            主题内容（必填）
+                            {tr('主题内容（必填）')}
                         </label>
                         <input
                             type="text"
                             value={mainSubject}
                             onChange={(e) => setMainSubject(e.target.value)}
-                            placeholder={CATEGORY_INFO[activeCategory].placeholder}
+                            placeholder={tr(CATEGORY_INFO[activeCategory].placeholder)}
                             className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                         />
                     </div>
@@ -486,10 +488,10 @@ const PromptGeneratorTool: React.FC = () => {
                     <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-3 flex-1 overflow-hidden flex flex-col" style={{ maxHeight: '400px' }}>
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                可选修饰项
+                                {tr('可选修饰项')}
                                 {getSelectedCount() > 0 && (
                                     <span className="text-gray-500 dark:text-gray-400 ml-1">
-                                        （已选 {getSelectedCount()} 项）
+                                        {tr('（已选 {n} 项）', { n: getSelectedCount() })}
                                     </span>
                                 )}
                             </span>
@@ -499,7 +501,7 @@ const PromptGeneratorTool: React.FC = () => {
                                     className="text-xs text-gray-500 hover:text-primary flex items-center gap-1"
                                 >
                                     <span className="material-symbols-outlined text-sm">clear_all</span>
-                                    清空
+                                    {tr('清空')}
                                 </button>
                             )}
                         </div>
@@ -508,7 +510,7 @@ const PromptGeneratorTool: React.FC = () => {
                             {MODIFIERS[activeCategory].map(group => (
                                 <div key={group.id}>
                                     <h4 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
-                                        {group.name}
+                                        {tr(group.name)}
                                     </h4>
                                     <div className="flex flex-wrap gap-1.5">
                                         {group.options.map(option => {
@@ -523,7 +525,7 @@ const PromptGeneratorTool: React.FC = () => {
                                                             : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:border-gray-300 dark:hover:border-gray-600'
                                                     }`}
                                                 >
-                                                    {option.label}
+                                                    {lang === 'en' ? option.value : option.label}
                                                 </button>
                                             );
                                         })}
@@ -540,7 +542,7 @@ const PromptGeneratorTool: React.FC = () => {
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-semibold shadow-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                     >
                         <span className="material-symbols-outlined">auto_awesome</span>
-                        生成提示词
+                        {tr('生成提示词')}
                     </button>
                 </div>
 
@@ -549,7 +551,7 @@ const PromptGeneratorTool: React.FC = () => {
                     <div className="bg-white dark:bg-gray-800 px-4 py-2 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between shrink-0">
                         <span className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
                             <span className="material-symbols-outlined text-primary text-lg">stars</span>
-                            生成结果
+                            {tr('生成结果')}
                         </span>
                         {generatedPrompt && (
                             <button
@@ -559,7 +561,7 @@ const PromptGeneratorTool: React.FC = () => {
                                 <span className="material-symbols-outlined text-sm">
                                     {copied ? 'check' : 'content_copy'}
                                 </span>
-                                {copied ? '已复制' : '复制'}
+                                {copied ? tr('已复制') : tr('复制')}
                             </button>
                         )}
                     </div>
@@ -573,7 +575,7 @@ const PromptGeneratorTool: React.FC = () => {
                         ) : (
                             <div className="flex flex-col items-center text-gray-400 dark:text-gray-500">
                                 <span className="material-symbols-outlined text-5xl mb-2">lightbulb</span>
-                                <p className="text-sm">输入主题并点击生成</p>
+                                <p className="text-sm">{tr('输入主题并点击生成')}</p>
                             </div>
                         )}
                     </div>

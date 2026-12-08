@@ -1,27 +1,30 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { translateText } from '../services/translateService.mts';
+import { useI18n } from '../src/i18n/react';
 
 type Language = 'auto' | 'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'de' | 'es';
 
 interface LanguageOption {
     code: Language;
     name: string;
+    nameEn: string;
 }
 
 const LANGUAGES: LanguageOption[] = [
-    { code: 'auto', name: '自动检测' },
-    { code: 'zh', name: '中文' },
-    { code: 'en', name: '英语' },
-    { code: 'ja', name: '日语' },
-    { code: 'ko', name: '韩语' },
-    { code: 'fr', name: '法语' },
-    { code: 'de', name: '德语' },
-    { code: 'es', name: '西班牙语' },
+    { code: 'auto', name: '自动检测', nameEn: 'Auto Detect' },
+    { code: 'zh', name: '中文', nameEn: 'Chinese' },
+    { code: 'en', name: '英语', nameEn: 'English' },
+    { code: 'ja', name: '日语', nameEn: 'Japanese' },
+    { code: 'ko', name: '韩语', nameEn: 'Korean' },
+    { code: 'fr', name: '法语', nameEn: 'French' },
+    { code: 'de', name: '德语', nameEn: 'German' },
+    { code: 'es', name: '西班牙语', nameEn: 'Spanish' },
 ];
 
 const TARGET_LANGUAGES: LanguageOption[] = LANGUAGES.filter(lang => lang.code !== 'auto');
 
 const TranslateTool: React.FC = () => {
+    const { lang, tr } = useI18n();
     const [inputText, setInputText] = useState<string>('');
     const [translatedText, setTranslatedText] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -52,8 +55,8 @@ const TranslateTool: React.FC = () => {
             setTranslatedText(result.translatedText);
             setDetectedLangName(result.detectedLang);
         } catch (err) {
-            console.error(err);
-            setError(err instanceof Error ? err.message : "翻译失败,请稍后重试。");
+            console.warn('Translation request failed:', err);
+            setError(err instanceof Error ? tr(err.message) : tr('翻译失败,请稍后重试。'));
             setTranslatedText('');
         } finally {
             setIsLoading(false);
@@ -99,7 +102,7 @@ const TranslateTool: React.FC = () => {
             }, 2000);
         }).catch(err => {
             console.error('Failed to copy text: ', err);
-            setError("复制文本失败。");
+            setError(tr('复制文本失败。'));
         });
     }, [translatedText]);
 
@@ -126,22 +129,26 @@ const TranslateTool: React.FC = () => {
         }
     }, [inputText, sourceLang, performTranslate]);
 
+    const displayName = (option: LanguageOption) => (lang === 'en' ? option.nameEn : option.name);
+
     const getSourceLangDisplay = () => {
         if (detectedLangName && sourceLang === 'auto') {
-            return detectedLangName;
+            return tr(detectedLangName);
         }
-        return LANGUAGES.find(l => l.code === sourceLang)?.name || '自动检测';
+        const option = LANGUAGES.find(l => l.code === sourceLang);
+        return option ? displayName(option) : tr('自动检测');
     };
 
     const getTargetLangDisplay = () => {
-        return LANGUAGES.find(l => l.code === targetLang)?.name || '中文';
+        const option = LANGUAGES.find(l => l.code === targetLang);
+        return option ? displayName(option) : tr('中文');
     };
 
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-5xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">在线翻译</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">在不同语言之间即时翻译文本。</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('在线翻译')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('在不同语言之间即时翻译文本。')}</p>
             </div>
 
             {error && (
@@ -155,7 +162,7 @@ const TranslateTool: React.FC = () => {
                 <div className={`fixed top-8 left-1/2 -translate-x-1/2 z-50 ${isNotificationFadingOut ? 'animate-fade-out-up' : 'animate-fade-in-down'}`}>
                     <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
                         <span className="material-symbols-outlined text-xl">check_circle</span>
-                        <span className="font-medium">已复制到剪贴板!</span>
+                        <span className="font-medium">{tr('已复制到剪贴板!')}</span>
                     </div>
                 </div>
             )}
@@ -186,7 +193,7 @@ const TranslateTool: React.FC = () => {
                                                 : 'text-gray-700 dark:text-gray-300'
                                         }`}
                                     >
-                                        {lang.name}
+                                        {displayName(lang)}
                                     </button>
                                 ))}
                             </div>
@@ -219,7 +226,7 @@ const TranslateTool: React.FC = () => {
                                                 : 'text-gray-700 dark:text-gray-300'
                                         }`}
                                     >
-                                        {lang.name}
+                                        {displayName(lang)}
                                     </button>
                                 ))}
                             </div>
@@ -233,13 +240,13 @@ const TranslateTool: React.FC = () => {
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
                             className="flex-1 resize-none border-0 bg-transparent p-2 text-base font-normal text-gray-800 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-0"
-                            placeholder="输入文本..."
+                            placeholder={tr('输入文本...')}
                             rows={8}
                         ></textarea>
                         <div className="flex items-center justify-between pt-2">
                             <p className="text-xs text-gray-400 dark:text-gray-500">
                                 {inputText.length} / 5000
-                                {isLoading && <span className="ml-2">翻译中...</span>}
+                                {isLoading && <span className="ml-2">{tr('翻译中...')}</span>}
                             </p>
                             <button
                                 onClick={handleClear}
@@ -253,7 +260,7 @@ const TranslateTool: React.FC = () => {
 
                     <div className="relative flex flex-col border-t md:border-t-0 md:border-l border-gray-200 dark:border-gray-700/50 p-4 bg-gray-50/50 dark:bg-gray-800/30">
                         <div className="flex-1 p-2 text-base font-normal text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
-                            {translatedText || <span className="text-gray-500 dark:text-gray-400">翻译结果将显示在此处。</span>}
+                            {translatedText || <span className="text-gray-500 dark:text-gray-400">{tr('翻译结果将显示在此处。')}</span>}
                         </div>
                         <div className="flex items-center justify-end pt-2">
                             <button

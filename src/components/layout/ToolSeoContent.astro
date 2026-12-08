@@ -1,0 +1,68 @@
+---
+import { t, localizePath, type Lang } from '../../i18n/ui';
+
+interface RelatedItem {
+  slug: string;
+  name: string;
+}
+
+interface Props {
+  lang: Lang;
+  steps: string[];
+  faq: { q: string; a: string }[];
+  related: RelatedItem[];
+}
+
+const { lang, steps, faq, related } = Astro.props;
+---
+
+<section class="mt-10 space-y-8">
+  {
+    steps.length > 0 && (
+      <div>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{t(lang, 'usageSteps')}</h2>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-400">
+          {steps.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+      </div>
+    )
+  }
+
+  {
+    faq.length > 0 && (
+      <div>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{t(lang, 'faq')}</h2>
+        <div class="mt-3 space-y-4">
+          {faq.map((item) => (
+            <div class="rounded-lg border border-border-light bg-surface-light p-4 dark:border-border-dark dark:bg-surface-dark">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">{item.q}</h3>
+              <p class="mt-1.5 text-sm leading-6 text-gray-600 dark:text-gray-400">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <div>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{t(lang, 'related')}</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {related.map((item) => (
+            <li>
+              <a
+                href={localizePath(`/tools/${item.slug}/`, lang)}
+                class="inline-flex items-center gap-1 rounded-lg border border-border-light bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:border-primary/40 hover:text-primary dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+              >
+                {item.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>

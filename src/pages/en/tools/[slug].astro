@@ -1,0 +1,67 @@
+---
+import { render } from 'astro:content';
+import AppLayout from '../../../layouts/AppLayout.astro';
+import ToolSeoContent from '../../../components/layout/ToolSeoContent.astro';
+import ToolIsland from '../../../components/islands/ToolIsland';
+import { entrySlug, getToolEntries } from '../../../lib/content';
+import { buildToolJsonLd } from '../../../lib/seo';
+import { t, localizePath, type Lang } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const entries = await getToolEntries('en');
+  return entries.map((entry) => ({
+    params: { slug: entrySlug(entry.id) },
+    props: { entry },
+  }));
+}
+
+const lang: Lang = 'en';
+const { entry } = Astro.props;
+const slug = entrySlug(entry.id);
+const data = entry.data;
+const { Content } = await render(entry);
+
+const allEntries = await getToolEntries(lang);
+const related = (data.related ?? []).map((relatedSlug) => {
+  const target = allEntries.find((item) => entrySlug(item.id) === relatedSlug);
+  return { slug: relatedSlug, name: target?.data.h1 ?? relatedSlug };
+});
+
+const jsonLd = buildToolJsonLd(data, lang, slug, Astro.site!);
+---
+
+<AppLayout
+  lang={lang}
+  activeTool={slug}
+  title={data.title}
+  description={data.description}
+  keywords={data.keywords}
+  jsonLd={jsonLd}
+>
+  <main class="mx-auto w-full max-w-5xl">
+    <nav aria-label={t(lang, 'breadcrumb')} class="text-sm text-gray-500 dark:text-gray-400">
+      <a href={localizePath('/', lang)} class="hover:text-primary">{t(lang, 'home')}</a>
+      <span class="mx-2">/</span>
+      <span class="text-gray-700 dark:text-gray-300">{data.h1}</span>
+    </nav>
+
+    <h1 class="sr-only">{data.h1}</h1>
+
+    <section class="tool-shell relative mt-4 min-h-[70vh]">
+      <div class="tool-skeleton pointer-events-none absolute inset-x-0 top-0 px-4 py-10 sm:px-6 lg:px-8" aria-hidden="true">
+        <div class="mx-auto mb-8 flex w-full max-w-5xl animate-pulse flex-col items-center gap-3">
+          <div class="h-8 w-56 max-w-full rounded-lg bg-gray-200 dark:bg-gray-700/60"></div>
+          <div class="h-4 w-80 max-w-full rounded bg-gray-200 dark:bg-gray-700/40"></div>
+        </div>
+        <div class="mx-auto h-[420px] w-full max-w-6xl animate-pulse rounded-xl border border-gray-200 bg-gray-100/80 dark:border-gray-700/50 dark:bg-gray-800/40"></div>
+      </div>
+      <ToolIsland slug={slug} lang={lang} client:only="react" />
+    </section>
+
+    <article class="tool-article mt-8 max-w-none">
+      <Content />
+    </article>
+
+    <ToolSeoContent lang={lang} steps={data.steps} faq={data.faq} related={related} />
+  </main>
+</AppLayout>

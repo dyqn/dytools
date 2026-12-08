@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { useTr } from '../src/i18n/react';
 
 interface JsonNode {
     key: string;
@@ -9,6 +10,7 @@ interface JsonNode {
 }
 
 const JsonFormatterTool: React.FC = () => {
+    const tr = useTr();
     const [inputText, setInputText] = useState<string>('');
     const [parsedJson, setParsedJson] = useState<any>(null);
     const [copySuccess, setCopySuccess] = useState<boolean>(false);
@@ -60,7 +62,7 @@ const JsonFormatterTool: React.FC = () => {
                 setError(null);
                 setExpandedPaths(new Set(['root']));
             } catch (err) {
-                setError(err instanceof Error ? err.message : 'JSON 格式错误');
+                setError(err instanceof Error ? err.message : tr('JSON 格式错误'));
                 setParsedJson(null);
             }
         }
@@ -226,8 +228,8 @@ const JsonFormatterTool: React.FC = () => {
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-6xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">JSON 格式化工具</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">粘贴 JSON 数据,自动格式化并以树形结构展示。</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('JSON 格式化工具')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('粘贴 JSON 数据,自动格式化并以树形结构展示。')}</p>
             </div>
 
             {/* 全局通知 - 固定在顶部中央 */}
@@ -235,7 +237,7 @@ const JsonFormatterTool: React.FC = () => {
                 <div className={`fixed top-8 left-1/2 -translate-x-1/2 z-50 ${isNotificationFadingOut ? 'animate-fade-out-up' : 'animate-fade-in-down'}`}>
                     <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
                         <span className="material-symbols-outlined text-xl">check_circle</span>
-                        <span className="font-medium">已复制到剪贴板!</span>
+                        <span className="font-medium">{tr('已复制到剪贴板!')}</span>
                     </div>
                 </div>
             )}
@@ -247,15 +249,15 @@ const JsonFormatterTool: React.FC = () => {
                         <div className="flex items-center justify-between mb-3 min-h-[36px]">
                             <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                 <span className="material-symbols-outlined text-xl">data_object</span>
-                                原始 JSON
+                                {tr('原始 JSON')}
                             </h3>
-                            <span className="text-xs text-gray-400 dark:text-gray-500">{inputText.length} 字符</span>
+                            <span className="text-xs text-gray-400 dark:text-gray-500">{tr('{n} 字符', { n: inputText.length })}</span>
                         </div>
                         <textarea
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
                             className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-gray-100 focus:outline-0 focus:ring-2 focus:ring-primary/20 focus:border-primary min-h-[400px] placeholder:text-gray-400 dark:placeholder:text-gray-500 p-4 text-sm leading-relaxed font-mono"
-                            placeholder='在此处粘贴 JSON 数据...'
+                            placeholder={tr('在此处粘贴 JSON 数据...')}
                         ></textarea>
                     </div>
 
@@ -264,7 +266,7 @@ const JsonFormatterTool: React.FC = () => {
                         <div className="flex justify-between items-start mb-3 min-h-[36px] gap-2">
                             <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                 <span className="material-symbols-outlined text-xl">account_tree</span>
-                                树形视图
+                                {tr('树形视图')}
                             </h3>
                             <div className="flex items-center gap-2">
                                 <button
@@ -273,7 +275,7 @@ const JsonFormatterTool: React.FC = () => {
                                     className="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-xs font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                                 >
                                     <span className="material-symbols-outlined text-sm">unfold_more</span>
-                                    展开
+                                    {tr('展开')}
                                 </button>
                                 <button
                                     onClick={collapseAll}
@@ -281,7 +283,7 @@ const JsonFormatterTool: React.FC = () => {
                                     className="flex items-center gap-1 px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 rounded text-xs font-medium hover:bg-orange-200 dark:hover:bg-orange-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                                 >
                                     <span className="material-symbols-outlined text-sm">unfold_less</span>
-                                    收起
+                                    {tr('收起')}
                                 </button>
                                 <button
                                     onClick={handleCopy}
@@ -289,7 +291,7 @@ const JsonFormatterTool: React.FC = () => {
                                     className="flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-xs font-medium hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                                 >
                                     <span className="material-symbols-outlined text-sm">content_copy</span>
-                                    复制
+                                    {tr('复制')}
                                 </button>
                             </div>
                         </div>
@@ -308,7 +310,7 @@ const JsonFormatterTool: React.FC = () => {
                                 <div className="flex items-center justify-center h-full text-gray-400 dark:text-gray-500">
                                     <div className="text-center">
                                         <span className="material-symbols-outlined text-5xl mb-2 block opacity-50">account_tree</span>
-                                        <p className="text-sm">格式化后的 JSON 将显示在此处</p>
+                                        <p className="text-sm">{tr('格式化后的 JSON 将显示在此处')}</p>
                                     </div>
                                 </div>
                             ) : null}

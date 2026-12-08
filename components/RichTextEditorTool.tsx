@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../src/i18n/react';
 
 const STORAGE_KEY = 'freetool-rich-text-editor-content';
 const SAVED_AT_KEY = 'freetool-rich-text-editor-saved-at';
@@ -103,6 +104,7 @@ const Divider: React.FC = () => (
 );
 
 const RichTextEditorTool: React.FC = () => {
+    const { lang, tr } = useI18n();
     const initialHtmlRef = useRef<string>(loadDraft());
     const [html, setHtml] = useState<string>(initialHtmlRef.current);
     const [source, setSource] = useState<string>(initialHtmlRef.current);
@@ -314,7 +316,7 @@ const RichTextEditorTool: React.FC = () => {
         if (mode !== 'visual') return;
         const selection = window.getSelection();
         const selectedText = selection ? selection.toString().trim() : '';
-        const url = window.prompt('请输入链接地址', 'https://');
+        const url = window.prompt(tr('请输入链接地址'), 'https://');
         if (url === null) return;
         const href = url.trim();
         if (!href) return;
@@ -343,11 +345,11 @@ const RichTextEditorTool: React.FC = () => {
             event.target.value = '';
             if (!file) return;
             if (!file.type.startsWith('image/')) {
-                showNotice('请选择图片文件');
+                showNotice(tr('请选择图片文件'));
                 return;
             }
             if (file.size > 2 * 1024 * 1024) {
-                showNotice('图片过大，请选择 2MB 以内的图片');
+                showNotice(tr('图片过大，请选择 2MB 以内的图片'));
                 return;
             }
             const reader = new FileReader();
@@ -361,7 +363,7 @@ const RichTextEditorTool: React.FC = () => {
                 syncFromEditor();
                 refreshFormat();
             };
-            reader.onerror = () => showNotice('图片读取失败');
+            reader.onerror = () => showNotice(tr('图片读取失败'));
             reader.readAsDataURL(file);
         },
         [restoreSelection, syncFromEditor, refreshFormat, showNotice]
@@ -424,26 +426,26 @@ const RichTextEditorTool: React.FC = () => {
             } else {
                 await navigator.clipboard.writeText(plain);
             }
-            showNotice('已复制到剪贴板!');
+            showNotice(tr('已复制到剪贴板!'));
         } catch (e) {
             console.error('Failed to copy rich text:', e);
             try {
                 await navigator.clipboard.writeText(plain);
-                showNotice('已复制为纯文本');
+                showNotice(tr('已复制为纯文本'));
             } catch (err) {
                 console.error('Failed to copy text:', err);
-                showNotice('复制失败，请手动选择内容复制');
+                showNotice(tr('复制失败，请手动选择内容复制'));
             }
         }
     }, [html, isEmpty, showNotice]);
 
     const buildExportHtml = useCallback(
         () => `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${lang === 'en' ? 'en' : 'zh-CN'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>富文本内容</title>
+<title>${tr('富文本内容')}</title>
 <style>
   body { margin: 0; padding: 40px 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #1f2937; line-height: 1.75; }
   article { max-width: 800px; margin: 0 auto; }
@@ -475,7 +477,7 @@ ${html}
         if (isEmpty) return;
         const now = new Date();
         const pad = (value: number) => String(value).padStart(2, '0');
-        const filename = `富文本-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.html`;
+        const filename = `${lang === 'en' ? 'rich-text' : '富文本'}-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.html`;
         const blob = new Blob([buildExportHtml()], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -485,12 +487,12 @@ ${html}
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        showNotice('文件已开始下载');
+        showNotice(tr('文件已开始下载'));
     }, [isEmpty, buildExportHtml, showNotice]);
 
     const handleClear = useCallback(() => {
         if (isEmpty) return;
-        if (!window.confirm('确定要清空当前内容吗？清空后无法恢复。')) return;
+        if (!window.confirm(tr('确定要清空当前内容吗？清空后无法恢复。'))) return;
         htmlRef.current = '';
         savedRangeRef.current = null;
         setHtml('');
@@ -499,7 +501,7 @@ ${html}
             editorRef.current.innerHTML = '';
             editorRef.current.focus();
         }
-        showNotice('内容已清空');
+        showNotice(tr('内容已清空'));
     }, [isEmpty, showNotice]);
 
     const selectClass =
@@ -509,10 +511,10 @@ ${html}
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="mb-8 flex w-full max-w-6xl flex-col items-center gap-2 text-center">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    富文本编辑器
+                    {tr('富文本编辑器')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    所见即所得地编辑内容，支持文字样式、列表、图片与链接，内容自动保存在本地。
+                    {tr('所见即所得地编辑内容，支持文字样式、列表、图片与链接，内容自动保存在本地。')}
                 </p>
             </div>
 
@@ -531,7 +533,7 @@ ${html}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700/50">
                     <h3 className="flex items-center gap-2 text-base font-semibold leading-normal text-gray-900 dark:text-white">
                         <span className="material-symbols-outlined text-xl">format_color_text</span>
-                        编辑内容
+                        {tr('编辑内容')}
                     </h3>
                     <div className="flex flex-wrap items-center gap-2">
                         <button
@@ -541,7 +543,7 @@ ${html}
                             className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <span className="material-symbols-outlined text-base">content_copy</span>
-                            复制内容
+                            {tr('复制内容')}
                         </button>
                         <button
                             type="button"
@@ -553,7 +555,7 @@ ${html}
                             }`}
                         >
                             <span className="material-symbols-outlined text-base">code</span>
-                            {mode === 'visual' ? '查看源码' : '返回编辑'}
+                            {mode === 'visual' ? tr('查看源码') : tr('返回编辑')}
                         </button>
                         <button
                             type="button"
@@ -562,7 +564,7 @@ ${html}
                             className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-300"
                         >
                             <span className="material-symbols-outlined text-base">download</span>
-                            下载 HTML
+                            {tr('下载 HTML')}
                         </button>
                         <button
                             type="button"
@@ -571,7 +573,7 @@ ${html}
                             className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-red-500 transition-colors hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <span className="material-symbols-outlined text-base">delete</span>
-                            清空
+                            {tr('清空')}
                         </button>
                     </div>
                 </div>
@@ -579,30 +581,30 @@ ${html}
                 {/* 工具栏 */}
                 {mode === 'visual' && (
                     <div className="flex flex-wrap items-center gap-1 border-b border-gray-200 bg-gray-50/60 px-3 py-2 dark:border-gray-700/50 dark:bg-gray-900/20">
-                        <ToolbarButton icon="undo" label="撤销" onClick={() => runCommand('undo')} />
-                        <ToolbarButton icon="redo" label="重做" onClick={() => runCommand('redo')} />
+                        <ToolbarButton icon="undo" label={tr('撤销')} onClick={() => runCommand('undo')} />
+                        <ToolbarButton icon="redo" label={tr('重做')} onClick={() => runCommand('redo')} />
                         <Divider />
                         <select
-                            aria-label="段落样式"
+                            aria-label={tr('段落样式')}
                             value={format.block}
                             onChange={(e) => runCommand('formatBlock', `<${e.target.value}>`)}
                             className={selectClass}
                         >
-                            <option value="p">正文</option>
-                            <option value="h1">标题 1</option>
-                            <option value="h2">标题 2</option>
-                            <option value="h3">标题 3</option>
-                            <option value="blockquote">引用</option>
-                            <option value="pre">代码块</option>
+                            <option value="p">{tr('正文')}</option>
+                            <option value="h1">{tr('标题 1')}</option>
+                            <option value="h2">{tr('标题 2')}</option>
+                            <option value="h3">{tr('标题 3')}</option>
+                            <option value="blockquote">{tr('引用')}</option>
+                            <option value="pre">{tr('代码块')}</option>
                         </select>
                         <Divider />
-                        <ToolbarButton icon="format_bold" label="加粗" active={format.bold} onClick={() => runCommand('bold')} />
-                        <ToolbarButton icon="format_italic" label="斜体" active={format.italic} onClick={() => runCommand('italic')} />
-                        <ToolbarButton icon="format_underlined" label="下划线" active={format.underline} onClick={() => runCommand('underline')} />
-                        <ToolbarButton icon="strikethrough_s" label="删除线" active={format.strikeThrough} onClick={() => runCommand('strikeThrough')} />
+                        <ToolbarButton icon="format_bold" label={tr('加粗')} active={format.bold} onClick={() => runCommand('bold')} />
+                        <ToolbarButton icon="format_italic" label={tr('斜体')} active={format.italic} onClick={() => runCommand('italic')} />
+                        <ToolbarButton icon="format_underlined" label={tr('下划线')} active={format.underline} onClick={() => runCommand('underline')} />
+                        <ToolbarButton icon="strikethrough_s" label={tr('删除线')} active={format.strikeThrough} onClick={() => runCommand('strikeThrough')} />
                         <Divider />
                         <label
-                            title="文字颜色"
+                            title={tr('文字颜色')}
                             className="relative flex h-8 w-8 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-200/70 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/60 dark:hover:text-gray-100"
                         >
                             <span className="material-symbols-outlined text-lg leading-none">format_color_text</span>
@@ -610,7 +612,7 @@ ${html}
                             <input
                                 type="color"
                                 value={textColor}
-                                aria-label="文字颜色"
+                                aria-label={tr('文字颜色')}
                                 onChange={(e) => {
                                     setTextColor(e.target.value);
                                     runCommand('foreColor', e.target.value, true);
@@ -619,7 +621,7 @@ ${html}
                             />
                         </label>
                         <label
-                            title="高亮颜色"
+                            title={tr('高亮颜色')}
                             className="relative flex h-8 w-8 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-200/70 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700/60 dark:hover:text-gray-100"
                         >
                             <span className="material-symbols-outlined text-lg leading-none">border_color</span>
@@ -627,7 +629,7 @@ ${html}
                             <input
                                 type="color"
                                 value={highlightColor}
-                                aria-label="高亮颜色"
+                                aria-label={tr('高亮颜色')}
                                 onChange={(e) => {
                                     setHighlightColor(e.target.value);
                                     handleHighlight();
@@ -636,18 +638,18 @@ ${html}
                             />
                         </label>
                         <Divider />
-                        <ToolbarButton icon="format_align_left" label="左对齐" active={format.align === 'left'} onClick={() => runCommand('justifyLeft')} />
-                        <ToolbarButton icon="format_align_center" label="居中" active={format.align === 'center'} onClick={() => runCommand('justifyCenter')} />
-                        <ToolbarButton icon="format_align_right" label="右对齐" active={format.align === 'right'} onClick={() => runCommand('justifyRight')} />
-                        <ToolbarButton icon="format_align_justify" label="两端对齐" active={format.align === 'justify'} onClick={() => runCommand('justifyFull')} />
+                        <ToolbarButton icon="format_align_left" label={tr('左对齐')} active={format.align === 'left'} onClick={() => runCommand('justifyLeft')} />
+                        <ToolbarButton icon="format_align_center" label={tr('居中')} active={format.align === 'center'} onClick={() => runCommand('justifyCenter')} />
+                        <ToolbarButton icon="format_align_right" label={tr('右对齐')} active={format.align === 'right'} onClick={() => runCommand('justifyRight')} />
+                        <ToolbarButton icon="format_align_justify" label={tr('两端对齐')} active={format.align === 'justify'} onClick={() => runCommand('justifyFull')} />
                         <Divider />
-                        <ToolbarButton icon="format_list_bulleted" label="无序列表" active={format.unordered} onClick={() => runCommand('insertUnorderedList')} />
-                        <ToolbarButton icon="format_list_numbered" label="有序列表" active={format.ordered} onClick={() => runCommand('insertOrderedList')} />
+                        <ToolbarButton icon="format_list_bulleted" label={tr('无序列表')} active={format.unordered} onClick={() => runCommand('insertUnorderedList')} />
+                        <ToolbarButton icon="format_list_numbered" label={tr('有序列表')} active={format.ordered} onClick={() => runCommand('insertOrderedList')} />
                         <Divider />
-                        <ToolbarButton icon="link" label="插入链接" onClick={handleLink} />
-                        <ToolbarButton icon="image" label="插入图片" onClick={() => imageInputRef.current?.click()} />
-                        <ToolbarButton icon="horizontal_rule" label="插入分割线" onClick={() => runCommand('insertHorizontalRule')} />
-                        <ToolbarButton icon="format_clear" label="清除格式" onClick={handleClearFormat} />
+                        <ToolbarButton icon="link" label={tr('插入链接')} onClick={handleLink} />
+                        <ToolbarButton icon="image" label={tr('插入图片')} onClick={() => imageInputRef.current?.click()} />
+                        <ToolbarButton icon="horizontal_rule" label={tr('插入分割线')} onClick={() => runCommand('insertHorizontalRule')} />
+                        <ToolbarButton icon="format_clear" label={tr('清除格式')} onClick={handleClearFormat} />
                         <input
                             ref={imageInputRef}
                             type="file"
@@ -668,7 +670,7 @@ ${html}
                             spellCheck={false}
                             role="textbox"
                             aria-multiline="true"
-                            aria-label="富文本编辑区"
+                            aria-label={tr('富文本编辑区')}
                             onInput={syncFromEditor}
                             onKeyUp={refreshFormat}
                             onMouseUp={refreshFormat}
@@ -676,7 +678,7 @@ ${html}
                         />
                         {isEmpty && (
                             <div className="pointer-events-none absolute left-6 top-6 select-none text-base text-gray-400 dark:text-gray-500">
-                                在此处开始输入内容…
+                                {tr('在此处开始输入内容…')}
                             </div>
                         )}
                     </div>
@@ -685,35 +687,35 @@ ${html}
                         value={source}
                         onChange={handleSourceChange}
                         spellCheck={false}
-                        aria-label="HTML 源码"
+                        aria-label={tr('HTML 源码')}
                         className="min-h-[520px] w-full resize-y bg-transparent p-6 font-mono text-sm leading-7 text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"
-                        placeholder="在这里编辑 HTML 源码…"
+                        placeholder={tr('在这里编辑 HTML 源码…')}
                     />
                 )}
 
                 {/* 状态栏 */}
                 <div className="flex items-center justify-between gap-4 border-t border-gray-200 px-4 py-2.5 dark:border-gray-700/50">
                     <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
-                        <span>字数： {stats.characters}</span>
-                        <span>字符数（含空格）： {stats.total}</span>
+                        <span>{tr('字数： {n}', { n: stats.characters })}</span>
+                        <span>{tr('字符数（含空格）： {n}', { n: stats.total })}</span>
                     </div>
                     <div className="flex items-center">
                         {saveState === 'saving' && (
                             <span className="inline-flex items-center gap-1 text-xs text-primary">
                                 <span className="material-symbols-outlined animate-spin text-base">sync</span>
-                                保存中…
+                                {tr('保存中…')}
                             </span>
                         )}
                         {saveState === 'saved' && (
                             <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
                                 <span className="material-symbols-outlined text-base">cloud_done</span>
-                                {lastSavedAt ? `已保存 ${formatTime(lastSavedAt)}` : '已保存'}
+                                {lastSavedAt ? tr('已保存 {time}', { time: formatTime(lastSavedAt) }) : tr('已保存')}
                             </span>
                         )}
                         {saveState === 'error' && (
                             <span className="inline-flex items-center gap-1 text-xs text-red-500">
                                 <span className="material-symbols-outlined text-base">error</span>
-                                保存失败
+                                {tr('保存失败')}
                             </span>
                         )}
                     </div>

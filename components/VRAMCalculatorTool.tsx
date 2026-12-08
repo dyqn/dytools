@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTr } from '../src/i18n/react';
 
 type PrecisionType = 'FP32' | 'FP16' | 'BF16' | 'INT8' | 'INT4';
 type ModeType = 'inference' | 'training';
@@ -14,6 +15,7 @@ interface CalculationResult {
 }
 
 const VRAMCalculatorTool: React.FC = () => {
+    const tr = useTr();
     // 基础参数
     const [parameters, setParameters] = useState<string>('7');
     const [precision, setPrecision] = useState<PrecisionType>('FP16');
@@ -124,10 +126,10 @@ const VRAMCalculatorTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-6xl flex-col items-center gap-2 text-center mb-8">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    显存计算器
+                    {tr('显存计算器')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    计算 AI 模型训练和推理所需的显存大小
+                    {tr('计算 AI 模型训练和推理所需的显存大小')}
                 </p>
             </div>
 
@@ -138,32 +140,32 @@ const VRAMCalculatorTool: React.FC = () => {
                         <div>
                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                                 <span className="material-symbols-outlined">settings</span>
-                                参数设置
+                                {tr('参数设置')}
                             </h3>
 
                             {/* 模型参数量 */}
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    模型参数量 (Billion)
+                                    {tr('模型参数量 (Billion)')}
                                 </label>
                                 <input
                                     type="number"
                                     value={parameters}
                                     onChange={(e) => setParameters(e.target.value)}
                                     className="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                                    placeholder="例如: 7 (7B), 13 (13B), 70 (70B)"
+                                    placeholder={tr('例如: 7 (7B), 13 (13B), 70 (70B)')}
                                     step="0.1"
                                     min="0.01"
                                 />
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                    常见模型: Llama 7B, Llama 13B, Llama 70B, GPT-3 175B
+                                    {tr('常见模型: Llama 7B, Llama 13B, Llama 70B, GPT-3 175B')}
                                 </p>
                             </div>
 
                             {/* 精度选择 */}
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    精度 (Precision)
+                                    {tr('精度 (Precision)')}
                                 </label>
                                 <div className="grid grid-cols-5 gap-2">
                                     {(['FP32', 'FP16', 'BF16', 'INT8', 'INT4'] as PrecisionType[]).map((p) => (
@@ -181,18 +183,18 @@ const VRAMCalculatorTool: React.FC = () => {
                                     ))}
                                 </div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                    {precision === 'FP32' && '32位浮点 (4 bytes) - 最高精度'}
-                                    {precision === 'FP16' && '16位浮点 (2 bytes) - 常用于训练和推理'}
-                                    {precision === 'BF16' && '16位浮点 (2 bytes) - 更好的数值范围'}
-                                    {precision === 'INT8' && '8位整数 (1 byte) - 量化推理'}
-                                    {precision === 'INT4' && '4位整数 (0.5 bytes) - 极致量化'}
+                                    {precision === 'FP32' && tr('32位浮点 (4 bytes) - 最高精度')}
+                                    {precision === 'FP16' && tr('16位浮点 (2 bytes) - 常用于训练和推理')}
+                                    {precision === 'BF16' && tr('16位浮点 (2 bytes) - 更好的数值范围')}
+                                    {precision === 'INT8' && tr('8位整数 (1 byte) - 量化推理')}
+                                    {precision === 'INT4' && tr('4位整数 (0.5 bytes) - 极致量化')}
                                 </p>
                             </div>
 
                             {/* 模式选择 */}
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    模式 (Mode)
+                                    {tr('模式 (Mode)')}
                                 </label>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
@@ -203,7 +205,7 @@ const VRAMCalculatorTool: React.FC = () => {
                                                 : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                                         }`}
                                     >
-                                        推理 (Inference)
+                                        {tr('推理 (Inference)')}
                                     </button>
                                     <button
                                         onClick={() => setMode('training')}
@@ -213,7 +215,7 @@ const VRAMCalculatorTool: React.FC = () => {
                                                 : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                                         }`}
                                     >
-                                        训练 (Training)
+                                        {tr('训练 (Training)')}
                                     </button>
                                 </div>
                             </div>
@@ -221,14 +223,14 @@ const VRAMCalculatorTool: React.FC = () => {
                             {/* Batch Size */}
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    批次大小 (Batch Size)
+                                    {tr('批次大小 (Batch Size)')}
                                 </label>
                                 <input
                                     type="number"
                                     value={batchSize}
                                     onChange={(e) => setBatchSize(e.target.value)}
                                     className="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                                    placeholder="例如: 1, 4, 8, 16"
+                                    placeholder={tr('例如: 1, 4, 8, 16')}
                                     step="1"
                                     min="1"
                                 />
@@ -237,14 +239,14 @@ const VRAMCalculatorTool: React.FC = () => {
                             {/* Sequence Length */}
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    序列长度 (Sequence Length)
+                                    {tr('序列长度 (Sequence Length)')}
                                 </label>
                                 <input
                                     type="number"
                                     value={sequenceLength}
                                     onChange={(e) => setSequenceLength(e.target.value)}
                                     className="w-full px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                                    placeholder="例如: 512, 1024, 2048, 4096"
+                                    placeholder={tr('例如: 512, 1024, 2048, 4096')}
                                     step="128"
                                     min="1"
                                 />
@@ -262,11 +264,11 @@ const VRAMCalculatorTool: React.FC = () => {
                                                 className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                             />
                                             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                                梯度检查点 (Gradient Checkpointing)
+                                                {tr('梯度检查点 (Gradient Checkpointing)')}
                                             </span>
                                         </label>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-6">
-                                            显著降低激活内存，但会增加训练时间
+                                            {tr('显著降低激活内存，但会增加训练时间')}
                                         </p>
                                     </div>
 
@@ -279,17 +281,17 @@ const VRAMCalculatorTool: React.FC = () => {
                                                 className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                             />
                                             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                                混合精度训练 (Mixed Precision)
+                                                {tr('混合精度训练 (Mixed Precision)')}
                                             </span>
                                         </label>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 ml-6">
-                                            使用 FP16 梯度降低内存占用
+                                            {tr('使用 FP16 梯度降低内存占用')}
                                         </p>
                                     </div>
 
                                     <div className="mb-4">
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                            优化器 (Optimizer)
+                                            {tr('优化器 (Optimizer)')}
                                         </label>
                                         <div className="grid grid-cols-3 gap-2">
                                             {(['Adam', 'AdamW', 'SGD'] as OptimizerType[]).map((opt) => (
@@ -307,7 +309,7 @@ const VRAMCalculatorTool: React.FC = () => {
                                             ))}
                                         </div>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                            {optimizer === 'SGD' ? 'SGD 占用内存较少' : 'Adam/AdamW 需要额外的动量和方差状态'}
+                                            {optimizer === 'SGD' ? tr('SGD 占用内存较少') : tr('Adam/AdamW 需要额外的动量和方差状态')}
                                         </p>
                                     </div>
                                 </>
@@ -319,37 +321,37 @@ const VRAMCalculatorTool: React.FC = () => {
                     <div className="flex flex-col">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                             <span className="material-symbols-outlined">analytics</span>
-                            计算结果
+                            {tr('计算结果')}
                         </h3>
 
                         {result ? (
                             <div className="flex-1 space-y-4">
                                 {/* 总显存 */}
                                 <div className="bg-gradient-to-br from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 rounded-xl p-6 border border-primary/20">
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">总显存需求</p>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{tr('总显存需求')}</p>
                                     <p className="text-4xl font-bold text-primary mb-2">
                                         {formatMemory(result.totalMemory)}
                                     </p>
                                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                                        推荐显卡: {getRecommendedGPU(result.totalMemory)}
+                                        {tr('推荐显卡:')} {tr(getRecommendedGPU(result.totalMemory))}
                                     </p>
                                 </div>
 
                                 {/* 详细分解 */}
                                 <div className="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 space-y-3">
                                     <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                                        显存分解
+                                        {tr('显存分解')}
                                     </p>
 
                                     <div className="flex justify-between items-center">
-                                        <span className="text-sm text-gray-600 dark:text-gray-400">模型权重</span>
+                                        <span className="text-sm text-gray-600 dark:text-gray-400">{tr('模型权重')}</span>
                                         <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                             {formatMemory(result.modelMemory)}
                                         </span>
                                     </div>
 
                                     <div className="flex justify-between items-center">
-                                        <span className="text-sm text-gray-600 dark:text-gray-400">激活内存</span>
+                                        <span className="text-sm text-gray-600 dark:text-gray-400">{tr('激活内存')}</span>
                                         <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                             {formatMemory(result.activationMemory)}
                                         </span>
@@ -367,14 +369,14 @@ const VRAMCalculatorTool: React.FC = () => {
                                     {mode === 'training' && (
                                         <>
                                             <div className="flex justify-between items-center">
-                                                <span className="text-sm text-gray-600 dark:text-gray-400">梯度内存</span>
+                                                <span className="text-sm text-gray-600 dark:text-gray-400">{tr('梯度内存')}</span>
                                                 <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                                     {formatMemory(result.gradientMemory)}
                                                 </span>
                                             </div>
 
                                             <div className="flex justify-between items-center">
-                                                <span className="text-sm text-gray-600 dark:text-gray-400">优化器状态</span>
+                                                <span className="text-sm text-gray-600 dark:text-gray-400">{tr('优化器状态')}</span>
                                                 <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                                     {formatMemory(result.optimizerMemory)}
                                                 </span>
@@ -390,12 +392,12 @@ const VRAMCalculatorTool: React.FC = () => {
                                             info
                                         </span>
                                         <div className="flex-1 text-xs text-blue-800 dark:text-blue-300 space-y-1">
-                                            <p className="font-medium">注意事项:</p>
+                                            <p className="font-medium">{tr('注意事项:')}</p>
                                             <ul className="list-disc list-inside space-y-1 ml-2">
-                                                <li>以上计算为估算值，实际显存占用会因模型架构、框架实现等因素有所差异</li>
-                                                <li>建议预留 10-20% 的显存余量以应对峰值占用</li>
-                                                <li>使用量化技术 (INT8/INT4) 可显著降低显存需求</li>
-                                                {mode === 'training' && <li>使用梯度检查点、ZeRO 等技术可进一步优化显存占用</li>}
+                                                <li>{tr('以上计算为估算值，实际显存占用会因模型架构、框架实现等因素有所差异')}</li>
+                                                <li>{tr('建议预留 10-20% 的显存余量以应对峰值占用')}</li>
+                                                <li>{tr('使用量化技术 (INT8/INT4) 可显著降低显存需求')}</li>
+                                                {mode === 'training' && <li>{tr('使用梯度检查点、ZeRO 等技术可进一步优化显存占用')}</li>}
                                             </ul>
                                         </div>
                                     </div>
@@ -407,7 +409,7 @@ const VRAMCalculatorTool: React.FC = () => {
                                     <span className="material-symbols-outlined text-5xl mb-2 block opacity-50">
                                         calculate
                                     </span>
-                                    <p className="text-sm">请输入有效的参数进行计算</p>
+                                    <p className="text-sm">{tr('请输入有效的参数进行计算')}</p>
                                 </div>
                             </div>
                         )}

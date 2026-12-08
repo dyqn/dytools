@@ -1,8 +1,10 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import PptxGenJS from 'pptxgenjs';
+import { useTr } from '../src/i18n/react';
 
 const PdfToPptTool: React.FC = () => {
+    const tr = useTr();
     const [pdfFile, setPdfFile] = useState<File | null>(null);
     const [isConverting, setIsConverting] = useState<boolean>(false);
     const [convertProgress, setConvertProgress] = useState<number>(0);
@@ -22,7 +24,7 @@ const PdfToPptTool: React.FC = () => {
         if (!file) return;
 
         if (file.type !== 'application/pdf') {
-            setErrorMessage('请选择PDF文件');
+            setErrorMessage(tr('请选择PDF文件'));
             return;
         }
 
@@ -133,11 +135,11 @@ const PdfToPptTool: React.FC = () => {
 
         } catch (error) {
             console.error('转换失败:', error);
-            setErrorMessage(`转换失败: ${error instanceof Error ? error.message : '未知错误'}`);
+            setErrorMessage(`${tr('转换失败:')} ${error instanceof Error ? error.message : tr('未知错误')}`);
         } finally {
             setIsConverting(false);
         }
-    }, [pdfFile]);
+    }, [pdfFile, tr]);
 
     const handleClearFile = useCallback(() => {
         setPdfFile(null);
@@ -154,10 +156,10 @@ const PdfToPptTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-4xl flex-col items-center gap-2 text-center mb-8">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    PDF 转 PPT
+                    {tr('PDF 转 PPT')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    将PDF文件转换为PowerPoint演示文稿
+                    {tr('将PDF文件转换为PowerPoint演示文稿')}
                 </p>
             </div>
 
@@ -167,7 +169,7 @@ const PdfToPptTool: React.FC = () => {
                     <div className="flex flex-col gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                                选择PDF文件
+                                {tr('选择PDF文件')}
                             </label>
                             <div className="flex gap-3">
                                 <input
@@ -182,7 +184,7 @@ const PdfToPptTool: React.FC = () => {
                                         onClick={handleClearFile}
                                         className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
                                     >
-                                        清除
+                                        {tr('清除')}
                                     </button>
                                 )}
                             </div>
@@ -201,7 +203,7 @@ const PdfToPptTool: React.FC = () => {
                                         </p>
                                         <p className="text-xs text-gray-500 dark:text-gray-400">
                                             {(pdfFile.size / 1024 / 1024).toFixed(2)} MB
-                                            {totalPages > 0 && ` · ${totalPages} 页`}
+                                            {totalPages > 0 && ` · ${tr('{n} 页', { n: totalPages })}`}
                                         </p>
                                     </div>
                                 </div>
@@ -230,7 +232,7 @@ const PdfToPptTool: React.FC = () => {
                                 className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white border border-gray-300 dark:border-gray-600 rounded-lg font-semibold shadow hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
                             >
                                 <span className="material-symbols-outlined text-xl">transform</span>
-                                <span>开始转换</span>
+                                <span>{tr('开始转换')}</span>
                             </button>
                         )}
 
@@ -238,7 +240,7 @@ const PdfToPptTool: React.FC = () => {
                         {isConverting && (
                             <>
                                 <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
-                                    <span>正在转换第 {currentPage} / {totalPages} 页...</span>
+                                    <span>{tr('正在转换第 {current} / {total} 页...', { current: currentPage, total: totalPages })}</span>
                                     <span>{convertProgress}%</span>
                                 </div>
                                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
@@ -258,7 +260,7 @@ const PdfToPptTool: React.FC = () => {
                                         check_circle
                                     </span>
                                     <p className="text-sm text-green-600 dark:text-green-400">
-                                        转换完成！PPT文件已自动下载
+                                        {tr('转换完成！PPT文件已自动下载')}
                                     </p>
                                 </div>
                             </div>
@@ -269,29 +271,29 @@ const PdfToPptTool: React.FC = () => {
                 {/* 功能说明 */}
                 <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800/20 shadow-sm p-6">
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                        功能说明
+                        {tr('功能说明')}
                     </h3>
                     <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>纯前端转换，无需上传到服务器，数据安全</p>
+                            <p>{tr('纯前端转换，无需上传到服务器，数据安全')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>每个PDF页面将转换为一张高清图片并插入PPT</p>
+                            <p>{tr('每个PDF页面将转换为一张高清图片并插入PPT')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>自动适应16:9宽屏比例，保持原始页面宽高比</p>
+                            <p>{tr('自动适应16:9宽屏比例，保持原始页面宽高比')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>支持任意页数的PDF文件转换</p>
+                            <p>{tr('支持任意页数的PDF文件转换')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-yellow-500 mt-0.5">info</span>
                             <p className="text-yellow-600 dark:text-yellow-500">
-                                <strong>注意：</strong>转换后的PPT中每页都是图片，不包含可编辑的文本
+                                <strong>{tr('注意：')}</strong>{tr('转换后的PPT中每页都是图片，不包含可编辑的文本')}
                             </p>
                         </div>
                     </div>
@@ -306,10 +308,10 @@ const PdfToPptTool: React.FC = () => {
                             </span>
                             <div>
                                 <p className="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                                    上传您的PDF文件开始转换
+                                    {tr('上传您的PDF文件开始转换')}
                                 </p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    支持任意大小的PDF文件，转换在浏览器本地完成
+                                    {tr('支持任意大小的PDF文件，转换在浏览器本地完成')}
                                 </p>
                             </div>
                         </div>

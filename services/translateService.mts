@@ -33,6 +33,22 @@ function isChinese(text: string): boolean {
     return chineseCount / totalLength > 0.3;
 }
 
+// 第三方翻译接口在弱网下可能长时间挂起，统一加超时，失败后快速降级
+const FETCH_TIMEOUT_MS = 8000;
+
+async function fetchJsonWithTimeout(url: string, timeout = FETCH_TIMEOUT_MS): Promise<any> {
+    // 使用浏览器原生超时信号，避免后台标签页定时器被节流导致不生效
+    const signal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+        ? AbortSignal.timeout(timeout)
+        : undefined;
+    const response = await fetch(url, { signal });
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    // 读取响应体也纳入超时，避免只拿到响应头后长时间挂起
+    return await response.json();
+}
+
 // 使用 Google Translate API (通过 CORS 代理)
 async function translateWithGoogle(text: string, targetLang: string): Promise<{ translatedText: string; detectedLang: string }> {
     try {
@@ -40,13 +56,7 @@ async function translateWithGoogle(text: string, targetLang: string): Promise<{ 
         const apiUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
         const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`;
 
-        const response = await fetch(proxyUrl);
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
+        const data = await fetchJsonWithTimeout(proxyUrl);
 
         // Google翻译API返回格式: [[["翻译结果","原文",null,null,10]],null,"en",...]
         if (!data || !data[0] || !data[0][0]) {
@@ -61,7 +71,7 @@ async function translateWithGoogle(text: string, targetLang: string): Promise<{ 
             detectedLang: LANG_NAME_MAP[detectedLangCode] || detectedLangCode
         };
     } catch (error) {
-        console.error('Google Translate error:', error);
+        // 交由上层统一降级处理，避免控制台重复报错
         throw error;
     }
 }
@@ -71,15 +81,13 @@ async function translateWithMyMemory(text: string, sourceLang: string, targetLan
     try {
         const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`;
 
-        const response = await fetch(url);
-        const data = await response.json();
+        const data = await fetchJsonWithTimeout(url);
 
         if (data.responseStatus === 200 && data.responseData) {
             return data.responseData.translatedText;
         }
         throw new Error('MyMemory translation failed');
     } catch (error) {
-        console.error('MyMemory translation error:', error);
         throw error;
     }
 }
@@ -108,20 +116,22 @@ export async function translateText(text: string, userSourceLang: string = 'auto
     let detectedLang = LANG_NAME_MAP[sourceLangCode] || sourceLangCode;
 
     try {
-        // 优先使用 Google Translate
-        const result = await translateWithGoogle(text, targetLangCode);
+        // 两个服务并行请求，谁先成功用谁，弱网下也能更快拿到结果
+        const result = await Promise.any([
+            translateWithGoogle(text, targetLangCode).then((value) => ({
+                translatedText: value.translatedText,
+                detectedLang: value.detectedLang,
+            })),
+            translateWithMyMemory(text, sourceLangCode, targetLangCode).then((value) => ({
+                translatedText: value,
+                detectedLang,
+            })),
+        ]);
         translatedText = result.translatedText;
         detectedLang = result.detectedLang;
     } catch (error) {
-        console.error('Google Translate failed, trying MyMemory:', error);
-
-        try {
-            // 降级到 MyMemory
-            translatedText = await translateWithMyMemory(text, sourceLangCode, targetLangCode);
-        } catch (fallbackError) {
-            console.error('All translation methods failed:', fallbackError);
-            throw new Error('翻译服务暂时不可用,请检查网络连接或稍后重试');
-        }
+        console.warn('All translation methods failed:', error);
+        throw new Error('翻译服务暂时不可用,请检查网络连接或稍后重试');
     }
 
     return {

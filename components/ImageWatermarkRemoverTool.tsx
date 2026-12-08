@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { downloadModel, getSession, inpaint, isModelCached } from '../utils/inpaint.mts';
+import { useTr } from '../src/i18n/react';
 
 type Status = 'idle' | 'loading-model' | 'ready' | 'processing';
 
@@ -14,6 +15,7 @@ interface Line {
 }
 
 const ImageWatermarkRemoverTool: React.FC = () => {
+    const tr = useTr();
     // 状态
     const [image, setImage] = useState<HTMLImageElement | null>(null);
     const [imageUrl, setImageUrl] = useState<string>('');
@@ -46,7 +48,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
-            setError('请选择图片文件');
+            setError(tr('请选择图片文件'));
             return;
         }
 
@@ -63,14 +65,14 @@ const ImageWatermarkRemoverTool: React.FC = () => {
             setImageUrl(url);
         };
         img.src = url;
-    }, []);
+    }, [tr]);
 
     // 处理拖拽
     const handleDrop = useCallback((e: React.DragEvent) => {
         e.preventDefault();
         const file = e.dataTransfer.files[0];
         if (!file || !file.type.startsWith('image/')) {
-            setError('请拖入图片文件');
+            setError(tr('请拖入图片文件'));
             return;
         }
 
@@ -87,7 +89,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
             setImageUrl(url);
         };
         img.src = url;
-    }, []);
+    }, [tr]);
 
     // 绘制画布
     useEffect(() => {
@@ -207,7 +209,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
     // 加载模型
     const handleLoadModel = useCallback(async () => {
         setStatus('loading-model');
-        setStatusMessage('正在下载模型...');
+        setStatusMessage(tr('正在下载模型...'));
         setError(null);
 
         try {
@@ -215,10 +217,10 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                 setDownloadProgress(progress);
                 const loadedMB = (loaded / 1024 / 1024).toFixed(1);
                 const totalMB = (total / 1024 / 1024).toFixed(1);
-                setStatusMessage(`正在下载模型... ${loadedMB}MB / ${totalMB}MB`);
+                setStatusMessage(`${tr('正在下载模型...')} ${loadedMB}MB / ${totalMB}MB`);
             });
 
-            setStatusMessage('正在初始化模型...');
+            setStatusMessage(tr('正在初始化模型...'));
             await getSession();
 
             setStatus('ready');
@@ -226,10 +228,10 @@ const ImageWatermarkRemoverTool: React.FC = () => {
             setModelCached(true);
         } catch (e) {
             console.error('Model loading failed:', e);
-            setError('模型加载失败，请检查网络后重试');
+            setError(tr('模型加载失败，请检查网络后重试'));
             setStatus('idle');
         }
-    }, []);
+    }, [tr]);
 
     // 生成遮罩
     const generateMask = useCallback((): ImageData | null => {
@@ -269,7 +271,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
     // 处理图片
     const handleProcess = useCallback(async () => {
         if (!image || lines.length === 0) {
-            setError('请先用画笔标记需要去除的区域');
+            setError(tr('请先用画笔标记需要去除的区域'));
             return;
         }
 
@@ -279,21 +281,21 @@ const ImageWatermarkRemoverTool: React.FC = () => {
         try {
             // 如果模型未加载，先加载
             if (!modelCached) {
-                setStatusMessage('正在下载 AI 模型...');
+                setStatusMessage(tr('正在下载 AI 模型...'));
                 await downloadModel((progress, loaded, total) => {
                     setDownloadProgress(progress);
                     const loadedMB = (loaded / 1024 / 1024).toFixed(1);
                     const totalMB = (total / 1024 / 1024).toFixed(1);
-                    setStatusMessage(`正在下载 AI 模型... ${loadedMB}MB / ${totalMB}MB`);
+                    setStatusMessage(`${tr('正在下载 AI 模型...')} ${loadedMB}MB / ${totalMB}MB`);
                 });
                 setModelCached(true);
             }
 
-            setStatusMessage('正在初始化模型...');
+            setStatusMessage(tr('正在初始化模型...'));
             await getSession();
 
             // 获取原始图片数据
-            setStatusMessage('正在准备图像...');
+            setStatusMessage(tr('正在准备图像...'));
             const tempCanvas = document.createElement('canvas');
             tempCanvas.width = image.width;
             tempCanvas.height = image.height;
@@ -308,7 +310,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
 
             // 执行修复
             const result = await inpaint(imageData, maskData, (stage) => {
-                setStatusMessage(stage);
+                setStatusMessage(tr(stage));
             });
 
             // 显示结果
@@ -326,11 +328,11 @@ const ImageWatermarkRemoverTool: React.FC = () => {
             setStatusMessage('');
         } catch (e) {
             console.error('Processing failed:', e);
-            setError('处理失败: ' + (e instanceof Error ? e.message : '未知错误'));
+            setError(tr('处理失败') + ': ' + (e instanceof Error ? e.message : tr('未知错误')));
             setStatus('idle');
             setStatusMessage('');
         }
-    }, [image, lines, modelCached, generateMask]);
+    }, [image, lines, modelCached, generateMask, tr]);
 
     // 下载结果
     const handleDownload = useCallback(() => {
@@ -376,10 +378,10 @@ const ImageWatermarkRemoverTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-6xl flex-col items-center gap-2 text-center mb-8">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    图片水印去除
+                    {tr('图片水印去除')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    使用 AI 智能移除图片中的水印、文字等不需要的内容
+                    {tr('使用 AI 智能移除图片中的水印、文字等不需要的内容')}
                 </p>
             </div>
 
@@ -403,14 +405,14 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                             </span>
                             <div className="flex flex-col items-center gap-2">
                                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                    拖拽图片至此
+                                    {tr('拖拽图片至此')}
                                 </p>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    支持 JPG, PNG, WebP 等格式
+                                    {tr('支持 JPG, PNG, WebP 等格式')}
                                 </p>
                             </div>
                             <span className="flex h-10 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10 px-4 text-sm font-bold text-gray-800 dark:text-white transition-colors hover:bg-gray-200 dark:hover:bg-white/20">
-                                点击选择文件
+                                {tr('点击选择文件')}
                             </span>
                             <input
                                 type="file"
@@ -429,13 +431,13 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                         <span className="material-symbols-outlined text-xl">brush</span>
-                                        {showResult ? '处理结果' : '用画笔涂抹水印区域'}
+                                        {showResult ? tr('处理结果') : tr('用画笔涂抹水印区域')}
                                     </h3>
                                     <button
                                         onClick={handleReset}
                                         className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                                     >
-                                        更换图片
+                                        {tr('更换图片')}
                                     </button>
                                 </div>
 
@@ -475,7 +477,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                 {!showResult && (
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between px-1">
-                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">画笔大小</h3>
+                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tr('画笔大小')}</h3>
                                             <span className="text-sm font-medium text-primary">{brushSize}px</span>
                                         </div>
                                         <input
@@ -497,14 +499,14 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                             className="flex-1 flex items-center justify-center gap-2 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                                         >
                                             <span className="material-symbols-outlined text-lg">undo</span>
-                                            <span className="text-sm font-medium">撤销</span>
+                                            <span className="text-sm font-medium">{tr('撤销')}</span>
                                         </button>
                                         <button
                                             onClick={handleClear}
                                             className="flex-1 flex items-center justify-center gap-2 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                                         >
                                             <span className="material-symbols-outlined text-lg">delete</span>
-                                            <span className="text-sm font-medium">清除</span>
+                                            <span className="text-sm font-medium">{tr('清除')}</span>
                                         </button>
                                     </div>
                                 )}
@@ -533,7 +535,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                         <div className="flex items-center gap-2">
                                             <div className="spinner" style={{ borderTopColor: '#607AFB' }}></div>
                                             <span className="text-sm text-blue-700 dark:text-blue-300">
-                                                {statusMessage || '正在处理...'}
+                                                {statusMessage || tr('正在处理...')}
                                             </span>
                                         </div>
                                     </div>
@@ -548,7 +550,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                         className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg px-6 text-sm font-bold text-white shadow-lg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <span className="material-symbols-outlined">auto_fix_high</span>
-                                        <span>{modelCached ? '开始处理' : '加载模型并处理'}</span>
+                                        <span>{modelCached ? tr('开始处理') : tr('加载模型并处理')}</span>
                                     </button>
                                 ) : (
                                     <div className="flex flex-col gap-3">
@@ -558,14 +560,14 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                             className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg px-6 text-sm font-bold text-white shadow-lg transition-opacity hover:opacity-90"
                                         >
                                             <span className="material-symbols-outlined">download</span>
-                                            <span>下载结果</span>
+                                            <span>{tr('下载结果')}</span>
                                         </button>
                                         <button
                                             onClick={handleContinueEdit}
                                             className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg px-6 text-sm font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                                         >
                                             <span className="material-symbols-outlined">edit</span>
-                                            <span>继续编辑</span>
+                                            <span>{tr('继续编辑')}</span>
                                         </button>
                                     </div>
                                 )}
@@ -574,7 +576,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                 {!showResult && (
                                     <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
                                         <p className="text-xs text-amber-700 dark:text-amber-300">
-                                            <strong>使用说明：</strong>用画笔涂抹需要去除的水印区域（显示为红色），然后点击处理按钮。首次使用需下载约 27MB 的 AI 模型。
+                                            <strong>{tr('使用说明：')}</strong>{tr('用画笔涂抹需要去除的水印区域（显示为红色），然后点击处理按钮。首次使用需下载约 27MB 的 AI 模型。')}
                                         </p>
                                     </div>
                                 )}
@@ -582,7 +584,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                 {modelCached && status === 'idle' && (
                                     <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
                                         <p className="text-xs text-green-700 dark:text-green-300">
-                                            <strong>模型已缓存</strong> - 无需重新下载
+                                            <strong>{tr('模型已缓存')}</strong> - {tr('无需重新下载')}
                                         </p>
                                     </div>
                                 )}

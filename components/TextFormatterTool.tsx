@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { useTr } from '../src/i18n/react';
 
 const TextFormatterTool: React.FC = () => {
+    const tr = useTr();
     const [inputText, setInputText] = useState<string>('');
     const [formattedText, setFormattedText] = useState<string>('');
     const [copySuccess, setCopySuccess] = useState<boolean>(false);
@@ -73,8 +75,8 @@ const TextFormatterTool: React.FC = () => {
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-6xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">文本格式化工具</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">粘贴文本,自动清除所有多余的空格、换行符和制表符。</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('文本格式化工具')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('粘贴文本,自动清除所有多余的空格、换行符和制表符。')}</p>
             </div>
 
             {/* 全局通知 - 固定在顶部中央 */}
@@ -82,7 +84,7 @@ const TextFormatterTool: React.FC = () => {
                 <div className={`fixed top-8 left-1/2 -translate-x-1/2 z-50 ${isNotificationFadingOut ? 'animate-fade-out-up' : 'animate-fade-in-down'}`}>
                     <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
                         <span className="material-symbols-outlined text-xl">check_circle</span>
-                        <span className="font-medium">已复制到剪贴板!</span>
+                        <span className="font-medium">{tr('已复制到剪贴板!')}</span>
                     </div>
                 </div>
             )}
@@ -94,15 +96,15 @@ const TextFormatterTool: React.FC = () => {
                         <div className="flex items-center justify-between mb-3 min-h-[36px]">
                             <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                 <span className="material-symbols-outlined text-xl">description</span>
-                                原始文本
+                                {tr('原始文本')}
                             </h3>
-                            <span className="text-xs text-gray-400 dark:text-gray-500">{inputText.length} 字符</span>
+                            <span className="text-xs text-gray-400 dark:text-gray-500">{tr('{n} 字符', { n: inputText.length })}</span>
                         </div>
                         <textarea
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
                             className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-900 dark:text-gray-100 focus:outline-0 focus:ring-2 focus:ring-primary/20 focus:border-primary min-h-[400px] placeholder:text-gray-400 dark:placeholder:text-gray-500 p-4 text-sm leading-relaxed"
-                            placeholder="在此处粘贴您的文本..."
+                            placeholder={tr('在此处粘贴您的文本...')}
                         ></textarea>
                     </div>
 
@@ -111,7 +113,7 @@ const TextFormatterTool: React.FC = () => {
                         <div className="flex justify-between items-start mb-3 min-h-[36px]">
                             <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                 <span className="material-symbols-outlined text-xl">auto_awesome</span>
-                                格式化后的文本
+                                {tr('格式化后的文本')}
                             </h3>
                             <button
                                 onClick={handleCopy}
@@ -119,7 +121,7 @@ const TextFormatterTool: React.FC = () => {
                                 className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary rounded-lg text-xs font-medium hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                             >
                                 <span className="material-symbols-outlined text-base">content_copy</span>
-                                <span>{copySuccess ? "已复制!" : "复制文本"}</span>
+                                <span>{copySuccess ? tr('已复制!') : tr('复制文本')}</span>
                             </button>
                         </div>
                         <div className="relative bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 min-h-[400px] p-4 text-sm overflow-x-auto">
@@ -129,7 +131,7 @@ const TextFormatterTool: React.FC = () => {
                                 <div className="flex items-center justify-center h-full text-gray-400 dark:text-gray-500">
                                     <div className="text-center">
                                         <span className="material-symbols-outlined text-5xl mb-2 block opacity-50">lightbulb</span>
-                                        <p className="text-sm">格式化后的文本将显示在此处</p>
+                                        <p className="text-sm">{tr('格式化后的文本将显示在此处')}</p>
                                     </div>
                                 </div>
                             )}

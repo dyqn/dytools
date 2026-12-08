@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
+import { useTr } from '../src/i18n/react';
 
 interface ImageLayer {
     id: string;
@@ -37,6 +38,7 @@ interface TextLayer {
 type Layer = (ImageLayer | TextLayer) & { type: 'image' | 'text' };
 
 const ImageComparisonTool: React.FC = () => {
+    const tr = useTr();
     const [layers, setLayers] = useState<Layer[]>([]);
     const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
     const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -171,7 +173,7 @@ const ImageComparisonTool: React.FC = () => {
                     const newLayer: Layer = {
                         id: Date.now().toString() + index,
                         type: 'image',
-                        name: `图片 ${layers.length + index + 1}`,
+                        name: tr('图片 {n}', { n: layers.length + index + 1 }),
                         src: event.target?.result as string,
                         visible: true,
                         locked: false,
@@ -223,7 +225,7 @@ const ImageComparisonTool: React.FC = () => {
             const newLayer: Layer = {
                 id: Date.now().toString() + index,
                 type: 'image',
-                name: `粘贴图片 ${layers.length + index + 1}`,
+                name: tr('粘贴图片 {n}', { n: layers.length + index + 1 }),
                 src: dataUrl,
                 visible: true,
                 locked: false,
@@ -250,8 +252,8 @@ const ImageComparisonTool: React.FC = () => {
         const newLayer: Layer = {
             id: Date.now().toString(),
             type: 'text',
-            name: `文本 ${layers.filter(l => l.type === 'text').length + 1}`,
-            text: '文本内容',
+            name: tr('文本 {n}', { n: layers.filter(l => l.type === 'text').length + 1 }),
+            text: tr('文本内容'),
             visible: true,
             locked: false,
             x: canvasSize.width / 2,
@@ -537,10 +539,10 @@ const ImageComparisonTool: React.FC = () => {
             <div className="flex flex-col gap-8">
                 <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-8">
                     <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                        多图自由拼接
+                        {tr('多图自由拼接')}
                     </p>
                     <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                        在一个画布中导入多张图片，支持图层管理、位置调整和文本添加。
+                        {tr('在一个画布中导入多张图片，支持图层管理、位置调整和文本添加。')}
                     </p>
                 </div>
 
@@ -548,17 +550,17 @@ const ImageComparisonTool: React.FC = () => {
                     {/* 左侧：画布区域 */}
                     <div ref={canvasContainerRef} className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark p-6 shadow-sm flex flex-col gap-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">画布</h3>
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{tr('画布')}</h3>
                             <div className="flex gap-2">
                                 <button
                                     onClick={toggleFullscreen}
                                     className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
-                                    title={isFullscreen ? '退出全屏' : '全屏显示'}
+                                    title={isFullscreen ? tr('退出全屏') : tr('全屏显示')}
                                 >
                                     <span className="material-symbols-outlined text-base">
                                         {isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
                                     </span>
-                                    {isFullscreen ? '退出全屏' : '全屏'}
+                                    {isFullscreen ? tr('退出全屏') : tr('全屏')}
                                 </button>
                                 <button
                                     onClick={() => fileInputRef.current?.click()}
@@ -566,14 +568,14 @@ const ImageComparisonTool: React.FC = () => {
                                     style={{ backgroundColor: '#607AFB' }}
                                 >
                                     <span className="material-symbols-outlined text-base">add_photo_alternate</span>
-                                    添加图片
+                                    {tr('添加图片')}
                                 </button>
                                 <button
                                     onClick={handleAddText}
                                     className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                                 >
                                     <span className="material-symbols-outlined text-base">text_fields</span>
-                                    添加文本
+                                    {tr('添加文本')}
                                 </button>
                                 <input
                                     ref={fileInputRef}
@@ -588,7 +590,7 @@ const ImageComparisonTool: React.FC = () => {
 
                         <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                             <span className="material-symbols-outlined text-sm">info</span>
-                            提示：按 Ctrl/Cmd+V 可直接粘贴图片
+                            {tr('提示：按 Ctrl/Cmd+V 可直接粘贴图片')}
                         </div>
 
                         <div className={`flex-1 flex items-center justify-center bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-gray-200 dark:border-gray-700 p-4 overflow-auto ${isFullscreen ? 'h-screen' : ''}`}>
@@ -607,14 +609,14 @@ const ImageComparisonTool: React.FC = () => {
                         {selectedLayer && (
                             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg space-y-3">
                                 <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
-                                    当前选中: {selectedLayer.name}
+                                    {tr('当前选中:')} {selectedLayer.name}
                                 </h4>
 
                                 {selectedLayer.type === 'image' && (
                                     <div className="space-y-2">
                                         <div>
                                             <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                                缩放: {Math.round((selectedLayer as ImageLayer).scale * 100)}%
+                                                {tr('缩放:')} {Math.round((selectedLayer as ImageLayer).scale * 100)}%
                                             </label>
                                             <input
                                                 type="range"
@@ -640,19 +642,19 @@ const ImageComparisonTool: React.FC = () => {
                                     <div className="space-y-2">
                                         <div>
                                             <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                                文本内容
+                                                {tr('文本内容')}
                                             </label>
                                             <input
                                                 type="text"
                                                 value={(selectedLayer as TextLayer).text}
                                                 onChange={e => updateSelectedLayer({ text: e.target.value })}
                                                 className="w-full px-2 py-1 rounded border border-gray-300 dark:border-gray-700 bg-transparent text-sm"
-                                                placeholder="输入文本内容"
+                                                placeholder={tr('输入文本内容')}
                                             />
                                         </div>
                                         <div>
                                             <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                                字体大小: {(selectedLayer as TextLayer).fontSize}px
+                                                {tr('字体大小:')} {(selectedLayer as TextLayer).fontSize}px
                                             </label>
                                             <input
                                                 type="range"
@@ -667,7 +669,7 @@ const ImageComparisonTool: React.FC = () => {
                                         </div>
                                         <div>
                                             <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                                颜色
+                                                {tr('颜色')}
                                             </label>
                                             <input
                                                 type="color"
@@ -681,7 +683,7 @@ const ImageComparisonTool: React.FC = () => {
 
                                 <div>
                                     <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                        旋转: {selectedLayer.rotation}°
+                                        {tr('旋转:')} {selectedLayer.rotation}°
                                     </label>
                                     <input
                                         type="range"
@@ -695,7 +697,7 @@ const ImageComparisonTool: React.FC = () => {
 
                                 <div>
                                     <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                        不透明度: {Math.round(selectedLayer.opacity * 100)}%
+                                        {tr('不透明度:')} {Math.round(selectedLayer.opacity * 100)}%
                                     </label>
                                     <input
                                         type="range"
@@ -715,14 +717,14 @@ const ImageComparisonTool: React.FC = () => {
                     {/* 右侧：图层面板 */}
                     <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark p-6 shadow-sm">
                         <div className="flex flex-col gap-4 min-h-[680px]">
-                            <h3 className="text-base font-semibold text-gray-900 dark:text-white">图层</h3>
+                            <h3 className="text-base font-semibold text-gray-900 dark:text-white">{tr('图层')}</h3>
 
                             {layers.length === 0 ? (
                                 <div className="flex-1 flex items-center justify-center text-center text-gray-500 dark:text-gray-400 text-sm">
                                     <div className="space-y-2">
                                         <span className="material-symbols-outlined text-4xl">layers</span>
-                                        <p>暂无图层</p>
-                                        <p className="text-xs">点击上方按钮添加图片或文本</p>
+                                        <p>{tr('暂无图层')}</p>
+                                        <p className="text-xs">{tr('点击上方按钮添加图片或文本')}</p>
                                     </div>
                                 </div>
                             ) : (
@@ -748,7 +750,7 @@ const ImageComparisonTool: React.FC = () => {
                                                             toggleLayerVisibility(layer.id);
                                                         }}
                                                         className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                                                        title={layer.visible ? '隐藏' : '显示'}
+                                                        title={layer.visible ? tr('隐藏') : tr('显示')}
                                                     >
                                                         <span className="material-symbols-outlined text-base">
                                                             {layer.visible ? 'visibility' : 'visibility_off'}
@@ -764,7 +766,7 @@ const ImageComparisonTool: React.FC = () => {
                                                                 ? 'text-yellow-600 dark:text-yellow-400'
                                                                 : 'text-gray-600 dark:text-gray-400'
                                                         } hover:text-gray-900 dark:hover:text-white`}
-                                                        title={layer.locked ? '解锁' : '锁定'}
+                                                        title={layer.locked ? tr('解锁') : tr('锁定')}
                                                     >
                                                         <span className="material-symbols-outlined text-base">
                                                             {layer.locked ? 'lock' : 'lock_open'}
@@ -777,7 +779,7 @@ const ImageComparisonTool: React.FC = () => {
                                                         {layer.name}
                                                         {layer.locked && (
                                                             <span className="ml-1 text-xs text-yellow-600 dark:text-yellow-400">
-                                                                (锁定)
+                                                                {tr('(锁定)')}
                                                             </span>
                                                         )}
                                                     </span>
@@ -787,7 +789,7 @@ const ImageComparisonTool: React.FC = () => {
                                                             deleteLayer(layer.id);
                                                         }}
                                                         className="text-red-500 hover:text-red-600"
-                                                        title="删除"
+                                                        title={tr('删除')}
                                                     >
                                                         <span className="material-symbols-outlined text-base">
                                                             delete
@@ -939,7 +941,7 @@ const ImageComparisonTool: React.FC = () => {
                                 className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg text-sm font-semibold text-white shadow hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <span className="material-symbols-outlined text-base">download</span>
-                                导出画布
+                                {tr('导出画布')}
                             </button>
                         </div>
                     </div>

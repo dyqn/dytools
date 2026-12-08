@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { loadDataGridXL } from '../utils/loadDataGridXL.mts';
+import { useTr } from '../src/i18n/react';
 
 declare global {
     interface Window {
@@ -48,6 +49,7 @@ const escapeLatex = (value: string) =>
         .replace(/\n/g, ' ');
 
 const TableConverter: React.FC = () => {
+    const tr = useTr();
     const [rows, setRows] = useState<number>(4);
     const [cols, setCols] = useState<number>(4);
     const [tableData, setTableData] = useState<string[][]>(() => createEmptyTable(4, 4));
@@ -322,9 +324,9 @@ const TableConverter: React.FC = () => {
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">表格格式转换</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('表格格式转换')}</p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    基于 DataGridXL 的可编辑表格，实时导出 Markdown / LaTeX / Word。
+                    {tr('基于 DataGridXL 的可编辑表格，实时导出 Markdown / LaTeX / Word。')}
                 </p>
             </div>
 
@@ -333,7 +335,7 @@ const TableConverter: React.FC = () => {
                     <div className={`fixed top-8 left-1/2 -translate-x-1/2 z-50 ${isNotificationFadingOut ? 'animate-fade-out-up' : 'animate-fade-in-down'}`}>
                         <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
                             <span className="material-symbols-outlined text-xl">check_circle</span>
-                            <span className="font-medium">已复制到剪贴板!</span>
+                            <span className="font-medium">{tr('已复制到剪贴板!')}</span>
                         </div>
                     </div>
                 )}
@@ -342,7 +344,7 @@ const TableConverter: React.FC = () => {
                 <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark p-6 shadow-sm flex flex-col gap-4">
                     <div className="flex flex-wrap gap-4 items-center">
                         <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                            行数
+                            {tr('行数')}
                             <input
                                 type="number"
                                 min={1}
@@ -353,7 +355,7 @@ const TableConverter: React.FC = () => {
                             />
                         </label>
                         <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                            列数
+                            {tr('列数')}
                             <input
                                 type="number"
                                 min={1}
@@ -370,13 +372,13 @@ const TableConverter: React.FC = () => {
                                 onChange={(e) => setUseHeader(e.target.checked)}
                                 className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                             />
-                            第一行作为表头
+                            {tr('第一行作为表头')}
                         </label>
                         <button
                             onClick={clearTable}
                             className="ml-auto text-sm font-medium text-primary hover:underline"
                         >
-                            清空表格
+                            {tr('清空表格')}
                         </button>
                     </div>
 
@@ -387,16 +389,16 @@ const TableConverter: React.FC = () => {
                                 {gridStatus === 'loading' ? (
                                     <>
                                         <div className="spinner" />
-                                        <p>正在加载 DataGridXL...</p>
+                                        <p>{tr('正在加载 DataGridXL...')}</p>
                                     </>
                                 ) : (
                                     <>
-                                        <p>DataGridXL 加载失败，请检查网络后重试。</p>
+                                        <p>{tr('DataGridXL 加载失败，请检查网络后重试。')}</p>
                                         <button
                                             onClick={retryGrid}
                                             className="text-primary font-semibold"
                                         >
-                                            重新加载
+                                            {tr('重新加载')}
                                         </button>
                                     </>
                                 )}
@@ -430,7 +432,7 @@ const TableConverter: React.FC = () => {
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                            支持直接复制或下载为 {activeFormat === 'markdown' ? '.md' : activeFormat === 'latex' ? '.tex' : '.doc'} 文件。
+                            {tr('支持直接复制或下载为 {ext} 文件。', { ext: activeFormat === 'markdown' ? '.md' : activeFormat === 'latex' ? '.tex' : '.doc' })}
                         </p>
                         <div className="flex gap-3">
                             <button
@@ -438,7 +440,7 @@ const TableConverter: React.FC = () => {
                                 className="flex items-center gap-1 rounded-lg border border-gray-300 dark:border-gray-700 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                             >
                                 <span className="material-symbols-outlined text-base">content_copy</span>
-                                <span>{copySuccess ? '已复制!' : '复制'}</span>
+                                <span>{copySuccess ? tr('已复制!') : tr('复制')}</span>
                             </button>
                             <button
                                 onClick={handleDownload}
@@ -446,7 +448,7 @@ const TableConverter: React.FC = () => {
                                 style={{ backgroundColor: '#607AFB' }}
                             >
                                 <span className="material-symbols-outlined text-base">download</span>
-                                下载
+                                {tr('下载')}
                             </button>
                         </div>
                     </div>

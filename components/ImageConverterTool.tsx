@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { decompressFrames, parseGIF } from 'gifuct-js';
 import { loadGifJs } from '../utils/loadGifJs.mts';
+import { useTr } from '../src/i18n/react';
 
 // Declare GIF global
 declare global {
@@ -12,6 +13,7 @@ declare global {
 type ImageFormat = 'png' | 'jpeg' | 'webp' | 'gif' | 'bmp';
 
 const ImageConverterTool: React.FC = () => {
+    const tr = useTr();
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string>('');
     const [targetFormat, setTargetFormat] = useState<ImageFormat>('jpeg');
@@ -35,7 +37,7 @@ const ImageConverterTool: React.FC = () => {
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
-            setError('请选择图片文件');
+            setError(tr('请选择图片文件'));
             return;
         }
 
@@ -104,7 +106,7 @@ const ImageConverterTool: React.FC = () => {
             // 处理 GIF 到 GIF 的压缩（动态 GIF）
             try {
                 if (!window.GIF) {
-                    setError('GIF 库未加载,请刷新页面重试');
+                    setError(tr('GIF 库未加载,请刷新页面重试'));
                     setIsConverting(false);
                     return;
                 }
@@ -166,7 +168,7 @@ const ImageConverterTool: React.FC = () => {
                 return;
             } catch (err) {
                 console.error('GIF compression error:', err);
-                setError('GIF 压缩失败: ' + (err instanceof Error ? err.message : '未知错误'));
+                setError(tr('GIF 压缩失败') + ': ' + (err instanceof Error ? err.message : tr('未知错误')));
                 setIsConverting(false);
                 return;
             }
@@ -181,7 +183,7 @@ const ImageConverterTool: React.FC = () => {
 
             const ctx = canvas.getContext('2d');
             if (!ctx) {
-                setError('Canvas 上下文创建失败');
+                setError(tr('Canvas 上下文创建失败'));
                 setIsConverting(false);
                 return;
             }
@@ -191,7 +193,7 @@ const ImageConverterTool: React.FC = () => {
             // GIF 格式特殊处理
             if (format === 'gif') {
                 if (!window.GIF) {
-                    setError('GIF 库未加载,请刷新页面重试');
+                    setError(tr('GIF 库未加载,请刷新页面重试'));
                     setIsConverting(false);
                     return;
                 }
@@ -221,7 +223,7 @@ const ImageConverterTool: React.FC = () => {
                     gif.render();
                 } catch (err) {
                     console.error('GIF conversion error:', err);
-                    setError('GIF 转换失败');
+                    setError(tr('GIF 转换失败'));
                     setIsConverting(false);
                 }
                 return;
@@ -234,7 +236,7 @@ const ImageConverterTool: React.FC = () => {
 
             canvas.toBlob((blob) => {
                 if (!blob) {
-                    setError('图片转换失败');
+                    setError(tr('图片转换失败'));
                     setIsConverting(false);
                     return;
                 }
@@ -247,7 +249,7 @@ const ImageConverterTool: React.FC = () => {
         };
 
         img.onerror = () => {
-            setError('图片加载失败');
+            setError(tr('图片加载失败'));
             setIsConverting(false);
         };
 
@@ -263,7 +265,7 @@ const ImageConverterTool: React.FC = () => {
 
     const handleConvert = useCallback(async () => {
         if (!selectedFile || !previewUrl) {
-            setError('请先选择图片');
+            setError(tr('请先选择图片'));
             return;
         }
 
@@ -293,8 +295,8 @@ const ImageConverterTool: React.FC = () => {
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-6xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">在线图片格式转换</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">快速将您的图片转换为 JPG, PNG, WEBP 等多种格式。</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('在线图片格式转换')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('快速将您的图片转换为 JPG, PNG, WEBP 等多种格式。')}</p>
             </div>
 
             <div className="w-full max-w-6xl flex flex-col gap-10">
@@ -310,12 +312,12 @@ const ImageConverterTool: React.FC = () => {
                             <span className="material-symbols-outlined text-5xl text-gray-400 dark:text-gray-500">upload_file</span>
                             <div className="flex flex-col items-center gap-2">
                                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                    {selectedFile ? selectedFile.name : '拖拽图片至此'}
+                                    {selectedFile ? selectedFile.name : tr('拖拽图片至此')}
                                 </p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">支持 JPG, PNG, BMP, GIF 等格式</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">{tr('支持 JPG, PNG, BMP, GIF 等格式')}</p>
                             </div>
                             <span className="flex h-10 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10 px-4 text-sm font-bold text-gray-800 dark:text-white transition-colors hover:bg-gray-200 dark:hover:bg-white/20">
-                                点击选择文件
+                                {tr('点击选择文件')}
                             </span>
                             <input
                                 type="file"
@@ -331,7 +333,7 @@ const ImageConverterTool: React.FC = () => {
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                         <span className="material-symbols-outlined text-xl">image</span>
-                                        原始图片
+                                        {tr('原始图片')}
                                     </h3>
                                     <button
                                         onClick={() => {
@@ -343,7 +345,7 @@ const ImageConverterTool: React.FC = () => {
                                         }}
                                         className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                                     >
-                                        更换图片
+                                        {tr('更换图片')}
                                     </button>
                                 </div>
                                 <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-gray-200 dark:border-gray-700 p-4 min-h-[300px]">
@@ -363,7 +365,7 @@ const ImageConverterTool: React.FC = () => {
                             {/* 右侧：转换选项 */}
                             <div className="relative flex flex-col p-6 bg-gray-50/50 dark:bg-gray-800/30 gap-4">
                                 <div className="space-y-3">
-                                    <h3 className="px-1 text-base font-bold text-gray-900 dark:text-white">转换为：</h3>
+                                    <h3 className="px-1 text-base font-bold text-gray-900 dark:text-white">{tr('转换为：')}</h3>
                                     <div className="flex h-12 flex-1 items-center justify-center rounded-lg bg-gray-100 dark:bg-white/5 p-1.5">
                                         {(['jpeg', 'png', 'webp', 'gif'] as ImageFormat[]).map((format) => (
                                             <label
@@ -387,7 +389,7 @@ const ImageConverterTool: React.FC = () => {
                                 {(targetFormat === 'jpeg' || targetFormat === 'webp') && (
                                     <div className="space-y-3">
                                         <div className="flex items-center justify-between px-1">
-                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">图片质量</h3>
+                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tr('图片质量')}</h3>
                                             <span className="text-sm font-medium text-primary">{Math.round(quality * 100)}%</span>
                                         </div>
                                         <input
@@ -399,14 +401,14 @@ const ImageConverterTool: React.FC = () => {
                                             onChange={(e) => setQuality(parseFloat(e.target.value))}
                                             className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-primary"
                                         />
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">💡 降低质量可以减小文件大小,建议值: 70-85%</p>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">{tr('💡 降低质量可以减小文件大小,建议值: 70-85%')}</p>
                                     </div>
                                 )}
 
                                 {targetFormat === 'png' && (
                                     <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                                         <p className="text-xs text-blue-600 dark:text-blue-400">
-                                            💡 PNG 是无损格式,不支持质量压缩。如需减小文件大小,建议转换为 JPEG 或 WebP 格式。
+                                            {tr('💡 PNG 是无损格式,不支持质量压缩。如需减小文件大小,建议转换为 JPEG 或 WebP 格式。')}
                                         </p>
                                     </div>
                                 )}
@@ -414,13 +416,13 @@ const ImageConverterTool: React.FC = () => {
                                 {targetFormat === 'gif' && (
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between px-1">
-                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">压缩质量</h3>
+                                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tr('压缩质量')}</h3>
                                             <span className="text-sm font-medium text-primary">
-                                                {gifQuality === 'lowest' && '极限压缩'}
-                                                {gifQuality === 'low' && '高压缩'}
-                                                {gifQuality === 'medium' && '平衡'}
-                                                {gifQuality === 'high' && '高质量'}
-                                                {gifQuality === 'highest' && '最高质量'}
+                                                {gifQuality === 'lowest' && tr('极限压缩')}
+                                                {gifQuality === 'low' && tr('高压缩')}
+                                                {gifQuality === 'medium' && tr('平衡')}
+                                                {gifQuality === 'high' && tr('高质量')}
+                                                {gifQuality === 'highest' && tr('最高质量')}
                                             </span>
                                         </div>
                                         <input
@@ -446,18 +448,18 @@ const ImageConverterTool: React.FC = () => {
                                             className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-primary"
                                         />
                                         <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 px-1">
-                                            <span>极限</span>
-                                            <span>高压</span>
-                                            <span>平衡</span>
-                                            <span>高质</span>
-                                            <span>最高</span>
+                                            <span>{tr('极限')}</span>
+                                            <span>{tr('高压')}</span>
+                                            <span>{tr('平衡')}</span>
+                                            <span>{tr('高质')}</span>
+                                            <span>{tr('最高')}</span>
                                         </div>
                                         <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded text-xs text-gray-600 dark:text-gray-400">
-                                            {gifQuality === 'lowest' && '💡 32色 + 跳2/3帧，文件极小，适合表情包'}
-                                            {gifQuality === 'low' && '💡 64色 + 跳帧，文件较小，适合简单动画'}
-                                            {gifQuality === 'medium' && '💡 128色，平衡质量和大小'}
-                                            {gifQuality === 'high' && '💡 192色 + 抖动，高质量，文件适中'}
-                                            {gifQuality === 'highest' && '💡 256色 + 抖动，质量最佳，文件最大'}
+                                            {gifQuality === 'lowest' && tr('💡 32色 + 跳2/3帧，文件极小，适合表情包')}
+                                            {gifQuality === 'low' && tr('💡 64色 + 跳帧，文件较小，适合简单动画')}
+                                            {gifQuality === 'medium' && tr('💡 128色，平衡质量和大小')}
+                                            {gifQuality === 'high' && tr('💡 192色 + 抖动，高质量，文件适中')}
+                                            {gifQuality === 'highest' && tr('💡 256色 + 抖动，质量最佳，文件最大')}
                                         </div>
                                     </div>
                                 )}
@@ -466,12 +468,12 @@ const ImageConverterTool: React.FC = () => {
                                     <div className="flex flex-col gap-2 px-1 text-sm">
                                         <div className="flex items-center justify-between">
                                             <div>
-                                                <span className="text-gray-600 dark:text-gray-400">原始大小: </span>
+                                                <span className="text-gray-600 dark:text-gray-400">{tr('原始大小:')} </span>
                                                 <span className="font-semibold text-gray-900 dark:text-white">{formatFileSize(originalSize)}</span>
                                             </div>
                                             {convertedSize > 0 && (
                                                 <div>
-                                                    <span className="text-gray-600 dark:text-gray-400">转换后: </span>
+                                                    <span className="text-gray-600 dark:text-gray-400">{tr('转换后:')} </span>
                                                     <span className={`font-semibold ${convertedSize < originalSize ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`}>
                                                         {formatFileSize(convertedSize)}
                                                     </span>
@@ -483,12 +485,12 @@ const ImageConverterTool: React.FC = () => {
                                         </div>
                                         {convertedSize > originalSize && targetFormat === 'png' && (
                                             <p className="text-xs text-orange-600 dark:text-orange-400">
-                                                ⚠️ 文件变大是因为 Canvas 导出的 PNG 未经过优化压缩。原始文件可能已经过高度压缩。
+                                                {tr('⚠️ 文件变大是因为 Canvas 导出的 PNG 未经过优化压缩。原始文件可能已经过高度压缩。')}
                                             </p>
                                         )}
                                         {convertedSize === originalSize && targetFormat === 'gif' && (
                                             <p className="text-xs text-blue-600 dark:text-blue-400">
-                                                ℹ️ 已使用原始文件（原始文件已经是最优的）
+                                                {tr('ℹ️ 已使用原始文件（原始文件已经是最优的）')}
                                             </p>
                                         )}
                                     </div>
@@ -503,12 +505,12 @@ const ImageConverterTool: React.FC = () => {
                                     {isConverting ? (
                                         <>
                                             <div className="spinner"></div>
-                                            <span className="truncate">转换中...</span>
+                                            <span className="truncate">{tr('转换中...')}</span>
                                         </>
                                     ) : (
                                         <>
                                             <span className="material-symbols-outlined">download</span>
-                                            <span className="truncate">下载转换后的图片</span>
+                                            <span className="truncate">{tr('下载转换后的图片')}</span>
                                         </>
                                     )}
                                 </button>

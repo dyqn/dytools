@@ -14,7 +14,7 @@ export const loadGifJs = async (): Promise<void> => {
   // 动态加载 GIF.js 脚本
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = './libs/gif.js/gif.js';
+    script.src = '/libs/gif.js/gif.js';
     script.async = true;
 
     script.onload = () => {

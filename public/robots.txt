@@ -3,7 +3,6 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://xdxsb.top/FreeTool/sitemap.xml
+Sitemap: https://tools.dyqn.com/sitemap-index.xml
 
-# Crawl delay (optional, in seconds)
 Crawl-delay: 1

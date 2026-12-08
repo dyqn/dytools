@@ -1,10 +1,12 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
+import { useTr } from '../src/i18n/react';
 
 type ImageFormat = 'png' | 'jpeg';
 type ImageQuality = 'low' | 'medium' | 'high';
 
 const PdfToImageTool: React.FC = () => {
+    const tr = useTr();
     const [pdfFile, setPdfFile] = useState<File | null>(null);
     const [isConverting, setIsConverting] = useState<boolean>(false);
     const [convertProgress, setConvertProgress] = useState<number>(0);
@@ -35,7 +37,7 @@ const PdfToImageTool: React.FC = () => {
         if (!file) return;
 
         if (file.type !== 'application/pdf') {
-            setErrorMessage('请选择PDF文件');
+            setErrorMessage(tr('请选择PDF文件'));
             return;
         }
 
@@ -140,7 +142,7 @@ const PdfToImageTool: React.FC = () => {
 
             finalCanvas.toBlob((blob) => {
                 if (!blob) {
-                    setErrorMessage('图片生成失败');
+                    setErrorMessage(tr('图片生成失败'));
                     setIsConverting(false);
                     return;
                 }
@@ -153,10 +155,10 @@ const PdfToImageTool: React.FC = () => {
 
         } catch (error) {
             console.error('转换失败:', error);
-            setErrorMessage(`转换失败: ${error instanceof Error ? error.message : '未知错误'}`);
+            setErrorMessage(`${tr('转换失败:')} ${error instanceof Error ? error.message : tr('未知错误')}`);
             setIsConverting(false);
         }
-    }, [pdfFile, imageFormat, imageQuality, pageGap]);
+    }, [pdfFile, imageFormat, imageQuality, pageGap, tr]);
 
     const handleDownload = useCallback(() => {
         if (!previewUrl || !pdfFile) return;
@@ -189,10 +191,10 @@ const PdfToImageTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-4xl flex-col items-center gap-2 text-center mb-8">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    PDF 转长图
+                    {tr('PDF 转长图')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    将PDF文件的所有页面拼接成一张长图
+                    {tr('将PDF文件的所有页面拼接成一张长图')}
                 </p>
             </div>
 
@@ -202,7 +204,7 @@ const PdfToImageTool: React.FC = () => {
                     <div className="flex flex-col gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                                选择PDF文件
+                                {tr('选择PDF文件')}
                             </label>
                             <div className="flex gap-3">
                                 <input
@@ -217,7 +219,7 @@ const PdfToImageTool: React.FC = () => {
                                         onClick={handleClearFile}
                                         className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
                                     >
-                                        清除
+                                        {tr('清除')}
                                     </button>
                                 )}
                             </div>
@@ -236,7 +238,7 @@ const PdfToImageTool: React.FC = () => {
                                         </p>
                                         <p className="text-xs text-gray-500 dark:text-gray-400">
                                             {(pdfFile.size / 1024 / 1024).toFixed(2)} MB
-                                            {totalPages > 0 && ` · ${totalPages} 页`}
+                                            {totalPages > 0 && ` · ${tr('{n} 页', { n: totalPages })}`}
                                         </p>
                                     </div>
                                 </div>
@@ -249,7 +251,7 @@ const PdfToImageTool: React.FC = () => {
                                 {/* 图片格式 */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        图片格式
+                                        {tr('图片格式')}
                                     </label>
                                     <div className="flex gap-2">
                                         {(['png', 'jpeg'] as ImageFormat[]).map((format) => (
@@ -272,13 +274,13 @@ const PdfToImageTool: React.FC = () => {
                                 {/* 图片质量 */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        图片质量
+                                        {tr('图片质量')}
                                     </label>
                                     <div className="flex gap-2">
                                         {([
-                                            { value: 'low', label: '低' },
-                                            { value: 'medium', label: '中' },
-                                            { value: 'high', label: '高' },
+                                            { value: 'low', label: tr('低') },
+                                            { value: 'medium', label: tr('中') },
+                                            { value: 'high', label: tr('高') },
                                         ] as { value: ImageQuality; label: string }[]).map((option) => (
                                             <button
                                                 key={option.value}
@@ -299,7 +301,7 @@ const PdfToImageTool: React.FC = () => {
                                 {/* 页面间距 */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        页面间距: {pageGap}px
+                                        {tr('页面间距:')} {pageGap}px
                                     </label>
                                     <input
                                         type="range"
@@ -337,7 +339,7 @@ const PdfToImageTool: React.FC = () => {
                                 className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white border border-gray-300 dark:border-gray-600 rounded-lg font-semibold shadow hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
                             >
                                 <span className="material-symbols-outlined text-xl">transform</span>
-                                <span>开始转换</span>
+                                <span>{tr('开始转换')}</span>
                             </button>
                         )}
 
@@ -347,10 +349,10 @@ const PdfToImageTool: React.FC = () => {
                                 <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
                                     <span>
                                         {convertProgress < 50
-                                            ? `正在渲染第 ${currentPage} / ${totalPages} 页...`
+                                            ? tr('正在渲染第 {current} / {total} 页...', { current: currentPage, total: totalPages })
                                             : convertProgress < 95
-                                            ? '正在拼接图片...'
-                                            : '正在生成图片...'
+                                            ? tr('正在拼接图片...')
+                                            : tr('正在生成图片...')
                                         }
                                     </span>
                                     <span>{convertProgress}%</span>
@@ -370,21 +372,21 @@ const PdfToImageTool: React.FC = () => {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
                                         <span className="material-symbols-outlined">check_circle</span>
-                                        <span className="text-sm font-medium">转换完成！</span>
+                                        <span className="text-sm font-medium">{tr('转换完成！')}</span>
                                     </div>
                                     <div className="flex gap-2">
                                         <button
                                             onClick={handleClearFile}
                                             className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
                                         >
-                                            重新选择
+                                            {tr('重新选择')}
                                         </button>
                                         <button
                                             onClick={handleDownload}
                                             className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:opacity-90"
                                         >
                                             <span className="material-symbols-outlined text-lg">download</span>
-                                            <span>下载长图</span>
+                                            <span>{tr('下载长图')}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -393,7 +395,7 @@ const PdfToImageTool: React.FC = () => {
                                 <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden max-h-[500px] overflow-y-auto bg-gray-100 dark:bg-gray-900">
                                     <img
                                         src={previewUrl}
-                                        alt="PDF长图预览"
+                                        alt={tr('PDF长图预览')}
                                         className="w-full h-auto"
                                     />
                                 </div>
@@ -405,29 +407,29 @@ const PdfToImageTool: React.FC = () => {
                 {/* 功能说明 */}
                 <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800/20 shadow-sm p-6">
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                        功能说明
+                        {tr('功能说明')}
                     </h3>
                     <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>纯前端转换，无需上传到服务器，数据安全</p>
+                            <p>{tr('纯前端转换，无需上传到服务器，数据安全')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>将PDF所有页面垂直拼接成一张长图</p>
+                            <p>{tr('将PDF所有页面垂直拼接成一张长图')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>支持选择 PNG（无损）或 JPEG（压缩）格式</p>
+                            <p>{tr('支持选择 PNG（无损）或 JPEG（压缩）格式')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-primary mt-0.5">check_circle</span>
-                            <p>可自定义图片质量和页面间距</p>
+                            <p>{tr('可自定义图片质量和页面间距')}</p>
                         </div>
                         <div className="flex items-start gap-2">
                             <span className="material-symbols-outlined text-yellow-500 mt-0.5">info</span>
                             <p className="text-yellow-600 dark:text-yellow-500">
-                                <strong>提示：</strong>页数较多或高质量设置可能需要较长处理时间
+                                <strong>{tr('提示：')}</strong>{tr('页数较多或高质量设置可能需要较长处理时间')}
                             </p>
                         </div>
                     </div>
@@ -442,10 +444,10 @@ const PdfToImageTool: React.FC = () => {
                             </span>
                             <div>
                                 <p className="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                                    上传您的PDF文件开始转换
+                                    {tr('上传您的PDF文件开始转换')}
                                 </p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    支持任意大小的PDF文件，转换在浏览器本地完成
+                                    {tr('支持任意大小的PDF文件，转换在浏览器本地完成')}
                                 </p>
                             </div>
                         </div>

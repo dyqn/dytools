@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import JSZip from 'jszip';
+import { useTr } from '../src/i18n/react';
 import {
-    MaterialKey,
+    type MaterialKey,
     PCB_ART_COLORS,
     quantizeImageData,
     renderArtwork,
@@ -100,6 +101,7 @@ const safeFilename = (name: string) =>
     name.replace(/\.[^/.]+$/, '').replace(/[^\w\u4e00-\u9fa5-]+/g, '_') || 'pcb_art';
 
 const PcbArtTool: React.FC = () => {
+    const tr = useTr();
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [sourceUrl, setSourceUrl] = useState('');
     const [sourceSize, setSourceSize] = useState({ width: 0, height: 0 });
@@ -131,7 +133,7 @@ const PcbArtTool: React.FC = () => {
 
     const setImageFile = useCallback(async (file: File) => {
         if (!file.type.startsWith('image/')) {
-            setError('请选择 JPG、PNG、WEBP 等图片文件');
+            setError(tr('请选择 JPG、PNG、WEBP 等图片文件'));
             return;
         }
 
@@ -149,9 +151,9 @@ const PcbArtTool: React.FC = () => {
                 setSourceSize({ width: image.naturalWidth, height: image.naturalHeight });
             }
         } catch (loadError) {
-            setError(loadError instanceof Error ? loadError.message : '图片加载失败');
+            setError(loadError instanceof Error ? loadError.message : tr('图片加载失败'));
         }
-    }, []);
+    }, [tr]);
 
     const handleFileInput = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -267,12 +269,12 @@ const PcbArtTool: React.FC = () => {
             setResult(nextResult);
         } catch (processingError) {
             if (currentJobId === jobIdRef.current) {
-                setError(processingError instanceof Error ? processingError.message : '图片处理失败');
+                setError(processingError instanceof Error ? processingError.message : tr('图片处理失败'));
             }
         } finally {
             if (currentJobId === jobIdRef.current) setIsProcessing(false);
         }
-    }, [clearResultUrls, sourceUrl]);
+    }, [clearResultUrls, sourceUrl, tr]);
 
     useEffect(() => {
         if (!sourceUrl) return;
@@ -304,7 +306,7 @@ const PcbArtTool: React.FC = () => {
             const zip = new JSZip();
             const baseName = safeFilename(selectedFile.name);
             MANUFACTURING_LAYERS.forEach(layer => {
-                zip.file(`${baseName}_${layer.filename}.png`, result.blobs[layer.key]);
+                zip.file(`${baseName}_${tr(layer.filename)}.png`, result.blobs[layer.key]);
             });
 
             const zipBlob = await zip.generateAsync({
@@ -312,13 +314,13 @@ const PcbArtTool: React.FC = () => {
                 compression: 'DEFLATE',
                 compressionOptions: { level: 6 },
             });
-            downloadBlob(zipBlob, `${baseName}_PCB艺术画.zip`);
+            downloadBlob(zipBlob, `${baseName}_${tr('PCB艺术画')}.zip`);
         } catch (packagingError) {
-            setError(packagingError instanceof Error ? packagingError.message : '打包失败');
+            setError(packagingError instanceof Error ? packagingError.message : tr('打包失败'));
         } finally {
             setIsPackaging(false);
         }
-    }, [result, selectedFile]);
+    }, [result, selectedFile, tr]);
 
     const previewSource = activePreview === 'original'
         ? sourceUrl
@@ -329,10 +331,10 @@ const PcbArtTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-5 sm:px-6 lg:h-[calc(100vh-5rem)] lg:overflow-hidden lg:px-0 lg:py-0">
             <div className="mb-3 flex w-full max-w-6xl flex-none flex-col items-center gap-1 text-center">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    PCB 艺术画
+                    {tr('PCB 艺术画')}
                 </p>
                 <p className="text-sm font-normal text-gray-500 dark:text-gray-400">
-                    自动生成顶层、顶层丝印、顶层阻焊、底层阻焊和底层
+                    {tr('自动生成顶层、顶层丝印、顶层阻焊、底层阻焊和底层')}
                 </p>
             </div>
 
@@ -371,13 +373,13 @@ const PcbArtTool: React.FC = () => {
                             developer_board
                         </span>
                         <div>
-                            <p className="text-lg font-bold text-gray-900 dark:text-white">拖拽或粘贴图片至此</p>
+                            <p className="text-lg font-bold text-gray-900 dark:text-white">{tr('拖拽或粘贴图片至此')}</p>
                             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                支持 JPG、PNG、WEBP、BMP，建议图片最长边不低于 1200 px
+                                {tr('支持 JPG、PNG、WEBP、BMP，建议图片最长边不低于 1200 px')}
                             </p>
                         </div>
                         <span className="flex h-10 items-center justify-center rounded-lg bg-gray-100 px-4 text-sm font-bold text-gray-800 hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20">
-                            点击选择文件
+                            {tr('点击选择文件')}
                         </span>
                     </div>
                 </div>
@@ -389,7 +391,7 @@ const PcbArtTool: React.FC = () => {
                                 <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">{selectedFile?.name}</p>
                                 <p className="text-[11px] text-gray-500 dark:text-gray-400">
                                     {sourceSize.width} x {sourceSize.height}
-                                    {result ? ` · 输出 ${result.width} x ${result.height}` : ''}
+                                    {result ? ` · ${tr('输出')} ${result.width} x ${result.height}` : ''}
                                 </p>
                             </div>
                             <button
@@ -398,7 +400,7 @@ const PcbArtTool: React.FC = () => {
                                 className="flex flex-none items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
                             >
                                 <span className="material-symbols-outlined text-base">restart_alt</span>
-                                更换图片
+                                {tr('更换图片')}
                             </button>
                         </div>
 
@@ -415,7 +417,7 @@ const PcbArtTool: React.FC = () => {
                                     }`}
                                 >
                                     <span className="material-symbols-outlined hidden text-sm sm:inline">{tab.icon}</span>
-                                    <span className="truncate">{tab.label}</span>
+                                    <span className="truncate">{tr(tab.label)}</span>
                                 </button>
                             ))}
                         </div>
@@ -433,7 +435,7 @@ const PcbArtTool: React.FC = () => {
                             {previewSource && (
                                 <img
                                     src={previewSource}
-                                    alt={PREVIEW_TABS.find(tab => tab.id === activePreview)?.label}
+                                    alt={tr(PREVIEW_TABS.find(tab => tab.id === activePreview)?.label || '')}
                                     className="max-h-full max-w-full object-contain shadow-lg"
                                     style={{ imageRendering: activePreview === 'original' ? 'auto' : 'pixelated' }}
                                 />
@@ -441,7 +443,7 @@ const PcbArtTool: React.FC = () => {
                             {(isProcessing || !previewSource) && (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 text-gray-700 backdrop-blur-sm dark:bg-gray-900/80 dark:text-gray-200">
                                     <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
-                                    <p className="mt-2 text-xs font-medium">正在生成制版图...</p>
+                                    <p className="mt-2 text-xs font-medium">{tr('正在生成制版图...')}</p>
                                 </div>
                             )}
                         </div>
@@ -460,7 +462,7 @@ const PcbArtTool: React.FC = () => {
                                         style={{ backgroundColor: color.displayHex }}
                                     />
                                     <div className="min-w-0">
-                                        <p className="truncate text-[10px] font-medium text-gray-700 dark:text-gray-300">{color.name}</p>
+                                        <p className="truncate text-[10px] font-medium text-gray-700 dark:text-gray-300">{tr(color.name)}</p>
                                         <p className="text-[10px] text-gray-400">
                                             {result ? `${Math.round(result.distribution[index] * 100)}%` : '--'}
                                         </p>
@@ -474,17 +476,17 @@ const PcbArtTool: React.FC = () => {
                         <div className="flex items-center justify-between gap-2">
                             <h2 className="flex items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white">
                                 <span className="material-symbols-outlined text-lg">verified</span>
-                                五层 PCB 工艺
+                                {tr('五层 PCB 工艺')}
                             </h2>
                             <span className="rounded-lg bg-primary/10 px-2.5 py-1.5 text-[10px] font-semibold text-primary">
-                                参考板基准
+                                {tr('参考板基准')}
                             </span>
                         </div>
 
                         <div className="border-t border-gray-200 pt-3 dark:border-gray-700/50">
                             <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-gray-900 dark:text-white">
                                 <span className="material-symbols-outlined text-lg">palette</span>
-                                六色判定结果
+                                {tr('六色判定结果')}
                             </h2>
 
                             <div className="grid grid-cols-2 gap-2">
@@ -497,10 +499,10 @@ const PcbArtTool: React.FC = () => {
                                             />
                                             <div className="min-w-0">
                                                 <p className="truncate text-[11px] font-semibold text-gray-800 dark:text-gray-200">
-                                                    {color.name}
+                                                    {tr(color.name)}
                                                 </p>
                                                 <p className="truncate text-[9px] text-gray-400">
-                                                    {color.description}
+                                                    {tr(color.description)}
                                                 </p>
                                             </div>
                                         </div>
@@ -511,9 +513,9 @@ const PcbArtTool: React.FC = () => {
                                                     <span
                                                         key={material.key}
                                                         className="rounded border border-primary/20 bg-primary/5 px-1 py-0.5 text-[8px] font-medium text-primary"
-                                                        title={material.label}
+                                                        title={tr(material.label)}
                                                     >
-                                                        {material.shortLabel}
+                                                        {tr(material.shortLabel)}
                                                     </span>
                                                 ))}
                                         </div>
@@ -532,12 +534,12 @@ const PcbArtTool: React.FC = () => {
                                 {isPackaging ? (
                                     <>
                                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                                        正在打包...
+                                        {tr('正在打包...')}
                                     </>
                                 ) : (
                                     <>
                                         <span className="material-symbols-outlined text-lg">folder_zip</span>
-                                        下载五层制版包
+                                        {tr('下载五层制版包')}
                                     </>
                                 )}
                             </button>
@@ -549,12 +551,12 @@ const PcbArtTool: React.FC = () => {
                                         disabled={!result}
                                         onClick={() => result && downloadBlob(
                                             result.blobs[layer.key],
-                                            `${baseName}_${layer.filename}.png`
+                                            `${baseName}_${tr(layer.filename)}.png`
                                         )}
                                         className="flex h-8 min-w-0 items-center justify-center gap-1 rounded-lg border border-gray-200 px-1 text-[10px] font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                                     >
                                         <span className="material-symbols-outlined text-sm">{layer.icon}</span>
-                                        <span className="truncate">{layer.label}</span>
+                                        <span className="truncate">{tr(layer.label)}</span>
                                     </button>
                                 ))}
                             </div>

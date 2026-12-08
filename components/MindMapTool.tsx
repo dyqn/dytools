@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useTr } from '../src/i18n/react';
 
 interface MindMapNode {
     id: string;
@@ -53,14 +54,14 @@ const COLOR_THEMES: Record<string, string[]> = {
 
 const generateId = () => Math.random().toString(36).substring(2, 11);
 
-const createInitialData = (theme: string): MindMapData => {
+const createInitialData = (theme: string, rootText: string): MindMapData => {
     const rootId = generateId();
     const colors = COLOR_THEMES[theme] || COLOR_THEMES['默认'];
     return {
         nodes: {
             [rootId]: {
                 id: rootId,
-                text: '中心主题',
+                text: rootText,
                 x: 0,
                 y: 0,
                 parentId: null,
@@ -122,8 +123,9 @@ const saveToStorage = (data: MindMapData) => {
 };
 
 const MindMapTool: React.FC = () => {
+    const tr = useTr();
     const [styleConfig, setStyleConfig] = useState<StyleConfig>(loadStyleFromStorage);
-    const [data, setData] = useState<MindMapData>(() => loadFromStorage() || createInitialData(styleConfig.theme));
+    const [data, setData] = useState<MindMapData>(() => loadFromStorage() || createInitialData(styleConfig.theme, tr('中心主题')));
     const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
     const [editingNodeId, setEditingNodeId] = useState<string | null>(null);
     const [editText, setEditText] = useState('');
@@ -265,7 +267,7 @@ const MindMapTool: React.FC = () => {
 
             const newNode: MindMapNode = {
                 id: newId,
-                text: '新节点',
+                text: tr('新节点'),
                 x: 0,
                 y: 0,
                 parentId: parentId,
@@ -286,7 +288,7 @@ const MindMapTool: React.FC = () => {
 
             return applyLayoutAndSave({ ...prev, nodes: updatedNodes });
         });
-    }, [applyLayoutAndSave, colors]);
+    }, [applyLayoutAndSave, colors, tr]);
 
     const deleteNode = useCallback((nodeId: string) => {
         setData(prev => {
@@ -610,13 +612,13 @@ const MindMapTool: React.FC = () => {
     }, []);
 
     const resetMindMap = useCallback(() => {
-        const newData = createInitialData(styleConfig.theme);
+        const newData = createInitialData(styleConfig.theme, tr('中心主题'));
         setData(applyLayoutAndSave(newData));
         setSelectedNodeId(null);
         setEditingNodeId(null);
         setScale(1);
         setOffset({ x: 0, y: 0 });
-    }, [applyLayoutAndSave, styleConfig.theme]);
+    }, [applyLayoutAndSave, styleConfig.theme, tr]);
 
     const renderConnections = () => {
         const lines: React.ReactElement[] = [];
@@ -797,10 +799,10 @@ const MindMapTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-6 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-6">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    思维导图
+                    {tr('思维导图')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    在线创建和编辑思维导图，支持多种样式和布局
+                    {tr('在线创建和编辑思维导图，支持多种样式和布局')}
                 </p>
             </div>
 
@@ -808,7 +810,7 @@ const MindMapTool: React.FC = () => {
                 <div className="fixed top-8 left-1/2 -translate-x-1/2 z-50 animate-fade-in-down">
                     <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
                         <span className="material-symbols-outlined text-xl">check_circle</span>
-                        <span className="font-medium">导出成功!</span>
+                        <span className="font-medium">{tr('导出成功!')}</span>
                     </div>
                 </div>
             )}
@@ -822,7 +824,7 @@ const MindMapTool: React.FC = () => {
                         className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white rounded text-sm hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <span className="material-symbols-outlined text-base">add</span>
-                        添加子节点
+                        {tr('添加子节点')}
                     </button>
                     <button
                         onClick={() => selectedNodeId && deleteNode(selectedNodeId)}
@@ -830,7 +832,7 @@ const MindMapTool: React.FC = () => {
                         className="flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded text-sm hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <span className="material-symbols-outlined text-base">delete</span>
-                        删除节点
+                        {tr('删除节点')}
                     </button>
                     <button
                         onClick={() => selectedNodeId && startEditing(selectedNodeId)}
@@ -838,7 +840,7 @@ const MindMapTool: React.FC = () => {
                         className="flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <span className="material-symbols-outlined text-base">edit</span>
-                        编辑文字
+                        {tr('编辑文字')}
                     </button>
 
                     <div className="h-6 w-px bg-gray-200 dark:bg-gray-700 mx-1" />
@@ -853,7 +855,7 @@ const MindMapTool: React.FC = () => {
                         }`}
                     >
                         <span className="material-symbols-outlined text-base">palette</span>
-                        样式设置
+                        {tr('样式设置')}
                     </button>
 
                     <div className="flex-1" />
@@ -862,7 +864,7 @@ const MindMapTool: React.FC = () => {
                         <button
                             onClick={() => setScale(prev => Math.min(3, prev * 1.2))}
                             className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                            title="放大"
+                            title={tr('放大')}
                         >
                             <span className="material-symbols-outlined text-base">zoom_in</span>
                         </button>
@@ -870,14 +872,14 @@ const MindMapTool: React.FC = () => {
                         <button
                             onClick={() => setScale(prev => Math.max(0.3, prev / 1.2))}
                             className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                            title="缩小"
+                            title={tr('缩小')}
                         >
                             <span className="material-symbols-outlined text-base">zoom_out</span>
                         </button>
                         <button
                             onClick={resetView}
                             className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                            title="重置视图"
+                            title={tr('重置视图')}
                         >
                             <span className="material-symbols-outlined text-base">fit_screen</span>
                         </button>
@@ -890,14 +892,14 @@ const MindMapTool: React.FC = () => {
                         className="flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                     >
                         <span className="material-symbols-outlined text-base">restart_alt</span>
-                        重新开始
+                        {tr('重新开始')}
                     </button>
                     <button
                         onClick={exportToPNG}
                         className="flex items-center gap-1 px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded text-sm hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors"
                     >
                         <span className="material-symbols-outlined text-base">download</span>
-                        导出 PNG
+                        {tr('导出 PNG')}
                     </button>
                 </div>
 
@@ -940,13 +942,13 @@ const MindMapTool: React.FC = () => {
                         </svg>
 
                         <div className="absolute bottom-4 left-4 text-xs text-gray-400 dark:text-gray-500 space-y-1">
-                            <p>鼠标滚轮缩放 | 拖拽移动画布</p>
-                            <p>单击选中节点 | 双击编辑文字</p>
+                            <p>{tr('鼠标滚轮缩放 | 拖拽移动画布')}</p>
+                            <p>{tr('单击选中节点 | 双击编辑文字')}</p>
                         </div>
 
                         {selectedNodeId && !showStylePanel && (
                             <div className="absolute top-4 right-4 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-3 text-sm">
-                                <p className="text-gray-500 dark:text-gray-400 mb-1">选中节点:</p>
+                                <p className="text-gray-500 dark:text-gray-400 mb-1">{tr('选中节点:')}</p>
                                 <p className="font-medium text-gray-900 dark:text-white">
                                     {data.nodes[selectedNodeId]?.text}
                                 </p>
@@ -960,7 +962,7 @@ const MindMapTool: React.FC = () => {
                             <div className="space-y-5">
                                 {/* 颜色主题 */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">颜色主题</label>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{tr('颜色主题')}</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         {Object.entries(COLOR_THEMES).map(([name, themeColors]) => (
                                             <button
@@ -971,7 +973,7 @@ const MindMapTool: React.FC = () => {
                                                         ? 'ring-2 ring-primary ring-offset-1 bg-primary/5'
                                                         : 'hover:bg-gray-100 dark:hover:bg-gray-700'
                                                 }`}
-                                                title={name}
+                                                title={tr(name)}
                                             >
                                                 <div className="flex shrink-0">
                                                     {themeColors.slice(0, 3).map((c, i) => (
@@ -982,7 +984,7 @@ const MindMapTool: React.FC = () => {
                                                         />
                                                     ))}
                                                 </div>
-                                                <span className="text-gray-600 dark:text-gray-400 truncate">{name}</span>
+                                                <span className="text-gray-600 dark:text-gray-400 truncate">{tr(name)}</span>
                                             </button>
                                         ))}
                                     </div>
@@ -990,12 +992,12 @@ const MindMapTool: React.FC = () => {
 
                                 {/* 连接线样式 */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">连接线</label>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{tr('连接线')}</label>
                                     <div className="grid grid-cols-3 gap-2">
                                         {[
-                                            { id: 'curve', label: '曲线', icon: 'M 0 12 C 12 12, 12 0, 24 0' },
-                                            { id: 'straight', label: '直线', icon: 'M 0 12 L 24 0' },
-                                            { id: 'polyline', label: '折线', icon: 'M 0 12 L 12 12 L 12 0 L 24 0' },
+                                            { id: 'curve', label: tr('曲线'), icon: 'M 0 12 C 12 12, 12 0, 24 0' },
+                                            { id: 'straight', label: tr('直线'), icon: 'M 0 12 L 24 0' },
+                                            { id: 'polyline', label: tr('折线'), icon: 'M 0 12 L 12 12 L 12 0 L 24 0' },
                                         ].map(style => (
                                             <button
                                                 key={style.id}
@@ -1017,12 +1019,12 @@ const MindMapTool: React.FC = () => {
 
                                 {/* 节点形状 */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">节点形状</label>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{tr('节点形状')}</label>
                                     <div className="grid grid-cols-3 gap-2">
                                         {[
-                                            { id: 'rounded', label: '圆角' },
-                                            { id: 'rectangle', label: '方形' },
-                                            { id: 'ellipse', label: '椭圆' },
+                                            { id: 'rounded', label: tr('圆角') },
+                                            { id: 'rectangle', label: tr('方形') },
+                                            { id: 'ellipse', label: tr('椭圆') },
                                         ].map(shape => (
                                             <button
                                                 key={shape.id}
@@ -1046,11 +1048,11 @@ const MindMapTool: React.FC = () => {
 
                                 {/* 布局方向 */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">布局方向</label>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{tr('布局方向')}</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         {[
-                                            { id: 'right', label: '向右', icon: 'arrow_forward' },
-                                            { id: 'down', label: '向下', icon: 'arrow_downward' },
+                                            { id: 'right', label: tr('向右'), icon: 'arrow_forward' },
+                                            { id: 'down', label: tr('向下'), icon: 'arrow_downward' },
                                         ].map(dir => (
                                             <button
                                                 key={dir.id}

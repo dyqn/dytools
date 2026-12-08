@@ -15,7 +15,7 @@ export const loadHighlightJs = async (): Promise<void> => {
   // 动态加载 Highlight.js 脚本
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = './libs/highlight.js/highlight.min.js';
+    script.src = '/libs/highlight.js/highlight.min.js';
     script.async = true;
 
     script.onload = () => {

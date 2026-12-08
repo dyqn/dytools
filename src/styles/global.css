@@ -1,14 +1,12 @@
 /* Tailwind CSS v4 */
 @import "tailwindcss" source(none);
 
-@source "./index.html";
-@source "./index.tsx";
-@source "./App.tsx";
-@source "./components/**/*.{ts,tsx}";
-@source "./services/**/*.{ts,tsx}";
-@source "./utils/**/*.{ts,tsx}";
-@source "./types/**/*.{ts,tsx}";
-@source "./src/**/*.{ts,tsx}";
+/* 迁移期：组件仍在根目录 components/，批次 2 迁入 src 后同步调整 */
+@source "../../components/**/*.{ts,tsx}";
+@source "../../services/**/*.{ts,tsx}";
+@source "../../utils/**/*.{ts,tsx}";
+@source "../../types/**/*.{ts,tsx}";
+@source "../**/*.{astro,ts,tsx,md}";
 
 /* 保留原有的 class 暗色模式开关 */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -44,6 +42,71 @@
   .material-symbols-outlined {
     font-size: 24px;
   }
+}
+
+/* Markdown 正文排版（不引入 tailwindcss/typography） */
+@layer components {
+    .tool-article h2 {
+        margin-top: 1.5rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .tool-article h2:first-child {
+        margin-top: 0;
+    }
+
+    .tool-article p {
+        margin-top: 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.75;
+        color: #4b5563;
+    }
+
+    .tool-article ul,
+    .tool-article ol {
+        margin-top: 0.75rem;
+        padding-left: 1.25rem;
+        font-size: 0.875rem;
+        line-height: 1.75;
+        color: #4b5563;
+        list-style: disc;
+    }
+
+    .tool-article ol {
+        list-style: decimal;
+    }
+
+    .dark .tool-article h2 {
+        color: #f3f4f6;
+    }
+
+    .dark .tool-article p,
+    .dark .tool-article ul,
+    .dark .tool-article ol {
+        color: #9ca3af;
+    }
+}
+
+/* 工具页收藏按钮 */
+.favorite-btn svg {
+    fill: none;
+    stroke: currentColor;
+}
+
+.favorite-btn.is-favorite {
+    color: #d97706;
+    border-color: rgba(245, 158, 11, 0.6);
+    background-color: rgba(245, 158, 11, 0.08);
+}
+
+.favorite-btn.is-favorite:hover {
+    color: #b45309;
+}
+
+.favorite-btn.is-favorite svg {
+    fill: currentColor;
 }
 
 /* Global styles for FreeTool */
@@ -317,4 +380,26 @@ button, a {
 .text-area:focus {
     outline: none;
     ring: 0;
+}
+
+/* 工具加载骨架：工具组件渲染完成后隐藏，减少布局抖动 */
+.tool-shell:has([data-tool-ready]) .tool-skeleton {
+    display: none;
+}
+
+/* 主题切换图标：Material Symbols 自带 display 会覆盖 Tailwind 的 hidden/inline，这里显式控制 */
+[data-theme-toggle] .theme-icon-light {
+    display: none;
+}
+
+[data-theme-toggle] .theme-icon-dark {
+    display: inline-block;
+}
+
+.dark [data-theme-toggle] .theme-icon-light {
+    display: inline-block;
+}
+
+.dark [data-theme-toggle] .theme-icon-dark {
+    display: none;
 }

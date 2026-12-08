@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useTr } from '../src/i18n/react';
 
 type AspectRatio = '16:9' | '9:16' | '4:3' | '1:1';
 
@@ -18,6 +19,7 @@ const ASPECT_RATIOS: AspectRatioOption[] = [
 type FillType = 'color' | 'blur';
 
 const VideoAspectConverter: React.FC = () => {
+    const tr = useTr();
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [videoUrl, setVideoUrl] = useState<string>('');
     const [targetRatio, setTargetRatio] = useState<AspectRatio>('16:9');
@@ -207,7 +209,7 @@ const VideoAspectConverter: React.FC = () => {
             drawFrame();
         } catch (error) {
             console.error('处理视频失败:', error);
-            alert('处理视频时出错，请重试');
+            alert(tr('处理视频时出错，请重试'));
             setIsProcessing(false);
         }
     };
@@ -241,10 +243,10 @@ const VideoAspectConverter: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-8">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    视频比例转换
+                    {tr('视频比例转换')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    将视频转换为标准比例，空白区域可用颜色或模糊背景填充
+                    {tr('将视频转换为标准比例，空白区域可用颜色或模糊背景填充')}
                 </p>
             </div>
 
@@ -255,7 +257,7 @@ const VideoAspectConverter: React.FC = () => {
                         {/* 上传视频 */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                选择视频文件
+                                {tr('选择视频文件')}
                             </label>
                             <div className="flex gap-3">
                                 <input
@@ -271,7 +273,7 @@ const VideoAspectConverter: React.FC = () => {
                                         onClick={clearVideo}
                                         className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
                                     >
-                                        清除
+                                        {tr('清除')}
                                     </button>
                                 )}
                             </div>
@@ -280,7 +282,7 @@ const VideoAspectConverter: React.FC = () => {
                         {/* 目标比例 */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                目标比例
+                                {tr('目标比例')}
                             </label>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 {ASPECT_RATIOS.map(ratio => (
@@ -294,7 +296,7 @@ const VideoAspectConverter: React.FC = () => {
                                         }`}
                                         style={targetRatio === ratio.value ? { backgroundColor: '#607AFB' } : {}}
                                     >
-                                        {ratio.label}
+                                        {tr(ratio.label)}
                                     </button>
                                 ))}
                             </div>
@@ -303,7 +305,7 @@ const VideoAspectConverter: React.FC = () => {
                         {/* 填充方式 */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                填充方式
+                                {tr('填充方式')}
                             </label>
                             <div className="flex gap-4 items-center">
                                 <div className="flex gap-2">
@@ -316,7 +318,7 @@ const VideoAspectConverter: React.FC = () => {
                                         }`}
                                         style={fillType === 'color' ? { backgroundColor: '#607AFB' } : {}}
                                     >
-                                        纯色填充
+                                        {tr('纯色填充')}
                                     </button>
                                     <button
                                         onClick={() => setFillType('blur')}
@@ -327,13 +329,13 @@ const VideoAspectConverter: React.FC = () => {
                                         }`}
                                         style={fillType === 'blur' ? { backgroundColor: '#607AFB' } : {}}
                                     >
-                                        模糊背景
+                                        {tr('模糊背景')}
                                     </button>
                                 </div>
 
                                 {fillType === 'color' && (
                                     <div className="flex items-center gap-2">
-                                        <label className="text-sm text-gray-600 dark:text-gray-400">颜色:</label>
+                                        <label className="text-sm text-gray-600 dark:text-gray-400">{tr('颜色:')}</label>
                                         <input
                                             type="color"
                                             value={fillColor}
@@ -360,12 +362,12 @@ const VideoAspectConverter: React.FC = () => {
                                     {isProcessing ? (
                                         <>
                                             <div className="spinner-small" />
-                                            处理中...
+                                            {tr('处理中...')}
                                         </>
                                     ) : (
                                         <>
                                             <span className="material-symbols-outlined text-xl">play_arrow</span>
-                                            开始转换
+                                            {tr('开始转换')}
                                         </>
                                     )}
                                 </button>
@@ -379,7 +381,7 @@ const VideoAspectConverter: React.FC = () => {
                     {/* 原始视频 */}
                     <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark p-6 shadow-sm">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                            原始视频
+                            {tr('原始视频')}
                         </h3>
                         <div className="relative rounded-lg border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/30 aspect-video flex items-center justify-center overflow-hidden">
                             {videoUrl ? (
@@ -393,14 +395,14 @@ const VideoAspectConverter: React.FC = () => {
                             ) : (
                                 <div className="text-center text-gray-400 dark:text-gray-500">
                                     <span className="material-symbols-outlined text-6xl mb-2">videocam</span>
-                                    <p className="text-sm">未选择视频</p>
+                                    <p className="text-sm">{tr('未选择视频')}</p>
                                 </div>
                             )}
                         </div>
                         {videoDimensions && (
                             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                                尺寸: {videoDimensions.width} × {videoDimensions.height}
-                                (比例: {(videoDimensions.width / videoDimensions.height).toFixed(2)})
+                                {tr('尺寸:')} {videoDimensions.width} × {videoDimensions.height}
+                                ({tr('比例:')} {(videoDimensions.width / videoDimensions.height).toFixed(2)})
                             </p>
                         )}
                     </div>
@@ -408,7 +410,7 @@ const VideoAspectConverter: React.FC = () => {
                     {/* 转换后视频 */}
                     <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark p-6 shadow-sm">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                            转换后视频
+                            {tr('转换后视频')}
                         </h3>
                         <div className="relative rounded-lg border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/30 aspect-video flex items-center justify-center overflow-hidden">
                             {outputUrl ? (
@@ -420,7 +422,7 @@ const VideoAspectConverter: React.FC = () => {
                             ) : (
                                 <div className="text-center text-gray-400 dark:text-gray-500">
                                     <span className="material-symbols-outlined text-6xl mb-2">movie</span>
-                                    <p className="text-sm">等待转换</p>
+                                    <p className="text-sm">{tr('等待转换')}</p>
                                 </div>
                             )}
                         </div>
@@ -432,7 +434,7 @@ const VideoAspectConverter: React.FC = () => {
                                     style={{ backgroundColor: '#607AFB' }}
                                 >
                                     <span className="material-symbols-outlined text-xl">download</span>
-                                    下载转换后的视频
+                                    {tr('下载转换后的视频')}
                                 </button>
                             </div>
                         )}

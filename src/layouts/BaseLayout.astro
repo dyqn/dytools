@@ -1,0 +1,120 @@
+---
+import '../styles/global.css';
+import { switchLangPath, type Lang } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  keywords?: string[];
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  lang: Lang;
+}
+
+const {
+  title,
+  description,
+  keywords = [],
+  ogImage = '/logo.svg',
+  jsonLd,
+  noindex = false,
+  lang,
+} = Astro.props;
+
+// base 配置为 '/'，这里统一拼出资源绝对路径，便于未来切换到子路径
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`.replace(/\/+/g, '/');
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = new URL(ogImage, Astro.site).href;
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : '';
+
+const zhPath = switchLangPath(Astro.url.pathname, 'zh');
+const enPath = switchLangPath(Astro.url.pathname, 'en');
+const zhUrl = new URL(zhPath, Astro.site).href;
+const enUrl = new URL(enPath, Astro.site).href;
+const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
+---
+
+<!DOCTYPE html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(',')} />}
+    <meta name="author" content="zstar" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={lang === 'en' ? 'Multi-Tools' : '多元工具箱'} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'zh_CN'} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
+
+    <link rel="icon" type="image/svg+xml" href={asset('logo.svg')} />
+
+    <!-- DNS 预解析 -->
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+    <link rel="dns-prefetch" href="https://huggingface.co" />
+
+    <!-- 字体预加载 -->
+    <link rel="preload" href={asset('libs/inter/Inter-400.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={asset('libs/inter/Inter-700.woff2')} as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href={asset('libs/material-symbols/MaterialSymbolsOutlined.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <link href={asset('libs/inter/inter.css')} rel="stylesheet" />
+    <link href={asset('libs/material-symbols/material-symbols-outlined.css')} rel="stylesheet" />
+    <link rel="stylesheet" href={asset('libs/highlight.js/styles/github.min.css')} />
+    <link
+      rel="stylesheet"
+      href={asset('libs/highlight.js/styles/github-dark.min.css')}
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="stylesheet" href={asset('libs/katex/katex.min.css')} />
+
+    <!-- 首屏主题脚本：避免暗色模式闪烁 -->
+    <script is:inline>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme');
+          var dark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
+
+  </head>
+  <body class="font-display bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
+    <slot />
+    <style is:global>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+    </style>
+  </body>
+</html>

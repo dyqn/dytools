@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../src/i18n/react';
 
 const STORAGE_KEY = 'freetool-text-editor-content';
 const SAVED_AT_KEY = 'freetool-text-editor-saved-at';
@@ -35,6 +36,7 @@ const formatTime = (date: Date): string => {
 };
 
 const TextEditorTool: React.FC = () => {
+    const { lang, tr } = useI18n();
     const [text, setText] = useState<string>(loadDraft);
     const [saveState, setSaveState] = useState<SaveState>(() => (text ? 'saved' : 'idle'));
     const [lastSavedAt, setLastSavedAt] = useState<Date | null>(() => (text ? loadSavedAt() : null));
@@ -121,10 +123,10 @@ const TextEditorTool: React.FC = () => {
     const handleCopy = useCallback(() => {
         if (!text) return;
         navigator.clipboard.writeText(text).then(() => {
-            showNotice('已复制到剪贴板!');
+            showNotice(tr('已复制到剪贴板!'));
         }).catch(err => {
             console.error('Failed to copy text: ', err);
-            showNotice('复制失败，请手动选择文本复制');
+            showNotice(tr('复制失败，请手动选择文本复制'));
         });
     }, [text, showNotice]);
 
@@ -132,7 +134,7 @@ const TextEditorTool: React.FC = () => {
         if (!text) return;
         const now = new Date();
         const pad = (value: number) => String(value).padStart(2, '0');
-        const filename = `纯文本-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.txt`;
+        const filename = `${lang === 'en' ? 'text' : '纯文本'}-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.txt`;
         const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -142,21 +144,21 @@ const TextEditorTool: React.FC = () => {
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        showNotice('文件已开始下载');
+        showNotice(tr('文件已开始下载'));
     }, [text, showNotice]);
 
     const handleClear = useCallback(() => {
         if (!text) return;
-        if (!window.confirm('确定要清空当前内容吗？清空后无法恢复。')) return;
+        if (!window.confirm(tr('确定要清空当前内容吗？清空后无法恢复。'))) return;
         setText('');
-        showNotice('内容已清空');
+        showNotice(tr('内容已清空'));
     }, [text, showNotice]);
 
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-6xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">纯文本编辑器</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">专注于纯文本写作，内容实时保存在本地，刷新或重新进入后可继续编辑。</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('纯文本编辑器')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('专注于纯文本写作，内容实时保存在本地，刷新或重新进入后可继续编辑。')}</p>
             </div>
 
             {/* 全局通知 - 固定在顶部中央 */}
@@ -175,7 +177,7 @@ const TextEditorTool: React.FC = () => {
                     <div className="flex items-center gap-2">
                         <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                             <span className="material-symbols-outlined text-xl">article</span>
-                            纯文本内容
+                            {tr('纯文本内容')}
                         </h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -186,7 +188,7 @@ const TextEditorTool: React.FC = () => {
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary rounded-lg text-xs font-medium hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                         >
                             <span className="material-symbols-outlined text-base">content_copy</span>
-                            复制全文
+                            {tr('复制全文')}
                         </button>
                         <button
                             type="button"
@@ -195,7 +197,7 @@ const TextEditorTool: React.FC = () => {
                             className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-xs font-medium hover:border-primary/40 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                         >
                             <span className="material-symbols-outlined text-base">download</span>
-                            下载 TXT
+                            {tr('下载 TXT')}
                         </button>
                         <button
                             type="button"
@@ -204,7 +206,7 @@ const TextEditorTool: React.FC = () => {
                             className="flex items-center gap-1.5 px-3 py-1.5 text-red-500 rounded-lg text-xs font-medium hover:bg-red-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                         >
                             <span className="material-symbols-outlined text-base">delete</span>
-                            清空
+                            {tr('清空')}
                         </button>
                     </div>
                 </div>
@@ -215,32 +217,32 @@ const TextEditorTool: React.FC = () => {
                     onChange={(e) => setText(e.target.value)}
                     spellCheck={false}
                     className="w-full min-h-[480px] resize-y bg-transparent p-4 font-mono text-sm leading-7 text-gray-900 dark:text-gray-100 focus:outline-none placeholder:text-gray-400 dark:placeholder:text-gray-500"
-                    placeholder="在此处开始输入纯文本内容..."
+                    placeholder={tr('在此处开始输入纯文本内容...')}
                 />
 
                 {/* 行数/字符数与保存状态 */}
                 <div className="flex items-center justify-between gap-4 border-t border-gray-200 dark:border-gray-700/50 px-4 py-2.5">
                     <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
-                        <span>行数： {stats.lines}</span>
-                        <span>字符数： {stats.characters}</span>
+                        <span>{tr('行数： {n}', { n: stats.lines })}</span>
+                        <span>{tr('字符数： {n}', { n: stats.characters })}</span>
                     </div>
                     <div className="flex items-center">
                         {saveState === 'saving' && (
                             <span className="inline-flex items-center gap-1 text-xs text-primary">
                                 <span className="material-symbols-outlined text-base animate-spin">sync</span>
-                                保存中…
+                                {tr('保存中…')}
                             </span>
                         )}
                         {saveState === 'saved' && (
                             <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
                                 <span className="material-symbols-outlined text-base">cloud_done</span>
-                                {lastSavedAt ? `已保存 ${formatTime(lastSavedAt)}` : '已保存'}
+                                {lastSavedAt ? tr('已保存 {time}', { time: formatTime(lastSavedAt) }) : tr('已保存')}
                             </span>
                         )}
                         {saveState === 'error' && (
                             <span className="inline-flex items-center gap-1 text-xs text-red-500">
                                 <span className="material-symbols-outlined text-base">error</span>
-                                保存失败
+                                {tr('保存失败')}
                             </span>
                         )}
                     </div>

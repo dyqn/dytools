@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useTr } from '../src/i18n/react';
 
 type EditorTool = 'select' | 'crop' | 'mosaic' | 'draw';
 type DrawMode = 'pen' | 'line' | 'rect' | 'circle';
@@ -17,6 +18,7 @@ interface CropRect {
 }
 
 const ImageEditorTool: React.FC = () => {
+    const tr = useTr();
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [imageSrc, setImageSrc] = useState<string>('');
     const [activeTool, setActiveTool] = useState<EditorTool>('select');
@@ -574,10 +576,10 @@ const ImageEditorTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-8">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    图片快速编辑
+                    {tr('图片快速编辑')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    支持裁剪、调整分辨率、涂鸦、马赛克等功能。
+                    {tr('支持裁剪、调整分辨率、涂鸦、马赛克等功能。')}
                 </p>
             </div>
 
@@ -590,14 +592,14 @@ const ImageEditorTool: React.FC = () => {
                             </span>
                             <div className="flex flex-col items-center gap-2">
                                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                    拖拽图片至此或点击选择
+                                    {tr('拖拽图片至此或点击选择')}
                                 </p>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    支持 JPG, PNG, GIF 等格式
+                                    {tr('支持 JPG, PNG, GIF 等格式')}
                                 </p>
                             </div>
                             <span className="flex h-10 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10 px-4 text-sm font-bold text-gray-800 dark:text-white transition-colors hover:bg-gray-200 dark:hover:bg-white/20">
-                                选择图片
+                                {tr('选择图片')}
                             </span>
                             <input
                                 type="file"
@@ -613,7 +615,7 @@ const ImageEditorTool: React.FC = () => {
                         <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-background-dark p-6 shadow-sm flex flex-col gap-4">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                                    编辑区域
+                                    {tr('编辑区域')}
                                 </h3>
                                 <div className="flex gap-2">
                                     <button
@@ -622,7 +624,7 @@ const ImageEditorTool: React.FC = () => {
                                         className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <span className="material-symbols-outlined text-base">undo</span>
-                                        撤销
+                                        {tr('撤销')}
                                     </button>
                                     <button
                                         onClick={() => {
@@ -633,7 +635,7 @@ const ImageEditorTool: React.FC = () => {
                                         className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                                     >
                                         <span className="material-symbols-outlined text-base">refresh</span>
-                                        更换图片
+                                        {tr('更换图片')}
                                     </button>
                                 </div>
                             </div>
@@ -668,14 +670,14 @@ const ImageEditorTool: React.FC = () => {
                                             className="flex items-center gap-1 px-4 py-2 rounded-lg bg-green-500 text-white font-medium hover:bg-green-600 shadow-lg"
                                         >
                                             <span className="material-symbols-outlined text-base">check</span>
-                                            确认裁剪
+                                            {tr('确认裁剪')}
                                         </button>
                                         <button
                                             onClick={cancelCrop}
                                             className="flex items-center gap-1 px-4 py-2 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600 shadow-lg"
                                         >
                                             <span className="material-symbols-outlined text-base">close</span>
-                                            取消
+                                            {tr('取消')}
                                         </button>
                                     </div>
                                 )}
@@ -687,14 +689,14 @@ const ImageEditorTool: React.FC = () => {
                             <div className="flex flex-col gap-6 min-h-[680px]">
                             <div>
                                 <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-3">
-                                    工具
+                                    {tr('工具')}
                                 </h3>
                                 <div className="grid grid-cols-2 gap-2">
                                     {[
-                                        { id: 'select', icon: 'touch_app', label: '选择' },
-                                        { id: 'crop', icon: 'crop', label: '裁剪' },
-                                        { id: 'draw', icon: 'brush', label: '涂鸦' },
-                                        { id: 'mosaic', icon: 'grid_on', label: '马赛克' }
+                                        { id: 'select', icon: 'touch_app', label: tr('选择') },
+                                        { id: 'crop', icon: 'crop', label: tr('裁剪') },
+                                        { id: 'draw', icon: 'brush', label: tr('涂鸦') },
+                                        { id: 'mosaic', icon: 'grid_on', label: tr('马赛克') }
                                     ].map((tool) => (
                                         <button
                                             key={tool.id}
@@ -717,18 +719,18 @@ const ImageEditorTool: React.FC = () => {
                             {activeTool === 'crop' && (
                                 <div className="space-y-3">
                                     <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                                        裁剪说明
+                                        {tr('裁剪说明')}
                                     </h3>
                                     <div className="text-xs text-gray-600 dark:text-gray-400 space-y-2">
-                                        <p>• 在画布上拖拽创建裁剪框</p>
-                                        <p>• 拖拽边框和角落调整大小</p>
-                                        <p>• 拖拽内部移动裁剪框</p>
-                                        <p>• 点击确认按钮完成裁剪</p>
+                                        <p>{tr('• 在画布上拖拽创建裁剪框')}</p>
+                                        <p>{tr('• 拖拽边框和角落调整大小')}</p>
+                                        <p>{tr('• 拖拽内部移动裁剪框')}</p>
+                                        <p>{tr('• 点击确认按钮完成裁剪')}</p>
                                     </div>
                                     {cropRect && (
                                         <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                                             <p className="text-sm font-medium text-blue-900 dark:text-blue-300">
-                                                当前选区: {Math.round(cropRect.width)} × {Math.round(cropRect.height)} px
+                                                {tr('当前选区:')} {Math.round(cropRect.width)} × {Math.round(cropRect.height)} px
                                             </p>
                                         </div>
                                     )}
@@ -738,14 +740,14 @@ const ImageEditorTool: React.FC = () => {
                             {activeTool === 'draw' && (
                                 <div>
                                     <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
-                                        绘图模式
+                                        {tr('绘图模式')}
                                     </h3>
                                     <div className="grid grid-cols-2 gap-2 mb-3">
                                         {[
-                                            { id: 'pen', icon: 'edit', label: '画笔' },
-                                            { id: 'line', icon: 'show_chart', label: '直线' },
-                                            { id: 'rect', icon: 'crop_square', label: '矩形' },
-                                            { id: 'circle', icon: 'circle', label: '圆形' }
+                                            { id: 'pen', icon: 'edit', label: tr('画笔') },
+                                            { id: 'line', icon: 'show_chart', label: tr('直线') },
+                                            { id: 'rect', icon: 'crop_square', label: tr('矩形') },
+                                            { id: 'circle', icon: 'circle', label: tr('圆形') }
                                         ].map((mode) => (
                                             <button
                                                 key={mode.id}
@@ -766,7 +768,7 @@ const ImageEditorTool: React.FC = () => {
                                     <div className="space-y-3">
                                         <div>
                                             <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                                颜色
+                                                {tr('颜色')}
                                             </label>
                                             <input
                                                 type="color"
@@ -777,7 +779,7 @@ const ImageEditorTool: React.FC = () => {
                                         </div>
                                         <div>
                                             <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                                线条粗细: {lineWidth}px
+                                                {tr('线条粗细:')} {lineWidth}px
                                             </label>
                                             <input
                                                 type="range"
@@ -795,11 +797,11 @@ const ImageEditorTool: React.FC = () => {
                             {activeTool === 'mosaic' && (
                                 <div>
                                     <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
-                                        马赛克设置
+                                        {tr('马赛克设置')}
                                     </h3>
                                     <div>
                                         <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">
-                                            马赛克大小: {mosaicSize}px
+                                            {tr('马赛克大小:')} {mosaicSize}px
                                         </label>
                                         <input
                                             type="range"
@@ -815,12 +817,12 @@ const ImageEditorTool: React.FC = () => {
 
                             <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
                                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
-                                    修改分辨率
+                                    {tr('修改分辨率')}
                                 </h3>
                                 <div className="space-y-3">
                                     <div className="flex items-center gap-2">
                                         <label className="text-xs text-gray-600 dark:text-gray-400 w-12">
-                                            宽度
+                                            {tr('宽度')}
                                         </label>
                                         <input
                                             type="number"
@@ -832,7 +834,7 @@ const ImageEditorTool: React.FC = () => {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <label className="text-xs text-gray-600 dark:text-gray-400 w-12">
-                                            高度
+                                            {tr('高度')}
                                         </label>
                                         <input
                                             type="number"
@@ -849,13 +851,13 @@ const ImageEditorTool: React.FC = () => {
                                             onChange={(e) => setMaintainRatio(e.target.checked)}
                                             className="rounded"
                                         />
-                                        保持宽高比
+                                        {tr('保持宽高比')}
                                     </label>
                                     <button
                                         onClick={handleResize}
                                         className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                                     >
-                                        应用分辨率
+                                        {tr('应用分辨率')}
                                     </button>
                                 </div>
                             </div>
@@ -866,7 +868,7 @@ const ImageEditorTool: React.FC = () => {
                                 className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg text-sm font-semibold text-white shadow hover:opacity-90"
                             >
                                 <span className="material-symbols-outlined text-base">download</span>
-                                导出图片
+                                {tr('导出图片')}
                             </button>
                             </div>
                         </div>

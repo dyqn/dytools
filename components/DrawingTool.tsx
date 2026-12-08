@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useTr } from '../src/i18n/react';
 
 // 形状类型
 type ShapeType = 'rectangle' | 'roundedRect' | 'circle' | 'ellipse' | 'diamond' | 'triangle' | 'arrow' | 'line' | 'arrowLine' | 'text' | 'freehand';
@@ -60,6 +61,7 @@ const saveToStorage = (data: DrawingState) => {
 };
 
 const DrawingTool: React.FC = () => {
+    const tr = useTr();
     const [state, setState] = useState<DrawingState>(() => loadFromStorage() || { shapes: [] });
     const [selectedTool, setSelectedTool] = useState<ShapeType | 'select'>('select');
     const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
@@ -133,7 +135,7 @@ const DrawingTool: React.FC = () => {
             fill: type === 'line' || type === 'arrowLine' || type === 'freehand' ? 'transparent' : fillColor,
             stroke: strokeColor,
             strokeWidth,
-            text: type === 'text' ? '文本' : '',
+            text: type === 'text' ? tr('文本') : '',
         };
 
         if (type === 'line' || type === 'arrowLine') {
@@ -152,7 +154,7 @@ const DrawingTool: React.FC = () => {
         }
 
         return baseShape;
-    }, [fillColor, strokeColor, strokeWidth]);
+    }, [fillColor, strokeColor, strokeWidth, tr]);
 
     // 鼠标按下
     const handleMouseDown = useCallback((e: React.MouseEvent) => {
@@ -706,10 +708,10 @@ const DrawingTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-6 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-6">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    绘图画布
+                    {tr('绘图画布')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    在线绘制流程图、示意图，支持多种形状和连接线
+                    {tr('在线绘制流程图、示意图，支持多种形状和连接线')}
                 </p>
             </div>
 
@@ -717,7 +719,7 @@ const DrawingTool: React.FC = () => {
                 <div className="fixed top-8 left-1/2 -translate-x-1/2 z-50 animate-fade-in-down">
                     <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
                         <span className="material-symbols-outlined text-xl">check_circle</span>
-                        <span className="font-medium">导出成功!</span>
+                        <span className="font-medium">{tr('导出成功!')}</span>
                     </div>
                 </div>
             )}
@@ -735,7 +737,7 @@ const DrawingTool: React.FC = () => {
                                     ? 'bg-primary text-white'
                                     : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
                             }`}
-                            title={tool.label}
+                            title={tr(tool.label)}
                         >
                             <ShapeIcon type={tool.id} />
                         </button>
@@ -746,7 +748,7 @@ const DrawingTool: React.FC = () => {
                     {/* 颜色选择 */}
                     <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">填充</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{tr('填充')}</span>
                             <div className="relative">
                                 <input
                                     type="color"
@@ -765,11 +767,11 @@ const DrawingTool: React.FC = () => {
                                 }}
                                 className={`w-6 h-6 rounded border ${fillColor === 'transparent' ? 'ring-2 ring-primary' : 'border-gray-300'}`}
                                 style={{ background: 'repeating-conic-gradient(#ccc 0% 25%, white 0% 50%) 50% / 8px 8px' }}
-                                title="透明"
+                                title={tr('透明')}
                             />
                         </div>
                         <div className="flex items-center gap-1">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">边框</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{tr('边框')}</span>
                             <input
                                 type="color"
                                 value={strokeColor}
@@ -781,7 +783,7 @@ const DrawingTool: React.FC = () => {
                             />
                         </div>
                         <div className="flex items-center gap-1">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">粗细</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{tr('粗细')}</span>
                             <select
                                 value={strokeWidth}
                                 onChange={e => {
@@ -805,7 +807,7 @@ const DrawingTool: React.FC = () => {
                         onClick={duplicateSelected}
                         disabled={!selectedShapeId}
                         className="p-2 rounded transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 disabled:opacity-50"
-                        title="复制"
+                        title={tr('复制')}
                     >
                         <span className="material-symbols-outlined text-xl">content_copy</span>
                     </button>
@@ -813,7 +815,7 @@ const DrawingTool: React.FC = () => {
                         onClick={deleteSelected}
                         disabled={!selectedShapeId}
                         className="p-2 rounded transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 disabled:opacity-50"
-                        title="删除"
+                        title={tr('删除')}
                     >
                         <span className="material-symbols-outlined text-xl">delete</span>
                     </button>
@@ -824,7 +826,7 @@ const DrawingTool: React.FC = () => {
                         <button
                             onClick={() => setScale(prev => Math.min(4, prev * 1.2))}
                             className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                            title="放大"
+                            title={tr('放大')}
                         >
                             <span className="material-symbols-outlined text-base">zoom_in</span>
                         </button>
@@ -832,14 +834,14 @@ const DrawingTool: React.FC = () => {
                         <button
                             onClick={() => setScale(prev => Math.max(0.25, prev / 1.2))}
                             className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                            title="缩小"
+                            title={tr('缩小')}
                         >
                             <span className="material-symbols-outlined text-base">zoom_out</span>
                         </button>
                         <button
                             onClick={resetView}
                             className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
-                            title="重置视图"
+                            title={tr('重置视图')}
                         >
                             <span className="material-symbols-outlined text-base">fit_screen</span>
                         </button>
@@ -852,7 +854,7 @@ const DrawingTool: React.FC = () => {
                         className="flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                     >
                         <span className="material-symbols-outlined text-base">restart_alt</span>
-                        清空
+                        {tr('清空')}
                     </button>
                     <button
                         onClick={exportToPNG}
@@ -860,7 +862,7 @@ const DrawingTool: React.FC = () => {
                         className="flex items-center gap-1 px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded text-sm hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors disabled:opacity-50"
                     >
                         <span className="material-symbols-outlined text-base">download</span>
-                        导出
+                        {tr('导出')}
                     </button>
                 </div>
 
@@ -924,15 +926,15 @@ const DrawingTool: React.FC = () => {
                                     transform: 'translateY(-50%)',
                                     marginTop: (editingShape.height * scale) / 2,
                                 }}
-                                placeholder="输入文本..."
+                                placeholder={tr('输入文本...')}
                             />
                         );
                     })()}
 
                     {/* 操作提示 */}
                     <div className="absolute bottom-4 left-4 text-xs text-gray-400 dark:text-gray-500 space-y-1">
-                        <p>滚轮缩放 | Alt+拖拽移动画布 | Delete删除</p>
-                        <p>选择工具可拖拽移动形状</p>
+                        <p>{tr('滚轮缩放 | Alt+拖拽移动画布 | Delete删除')}</p>
+                        <p>{tr('选择工具可拖拽移动形状')}</p>
                     </div>
                 </div>
             </div>

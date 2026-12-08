@@ -1,0 +1,49 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import ToolHome from '../components/layout/ToolHome.astro';
+import { TOOLS } from '../data/tools';
+import { t, type Lang } from '../i18n/ui';
+
+const lang: Lang = 'zh';
+const keywords = [
+  '在线工具',
+  '免费工具',
+  'OCR',
+  '图片OCR识别',
+  '图片转文字',
+  'PDF转PPT',
+  '代码高亮',
+  '文本格式化',
+  '提示词生成器',
+  'AI工具',
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: '多元工具箱',
+  alternateName: 'Multi-Tools',
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  inLanguage: 'zh-CN',
+};
+---
+
+<AppLayout
+  lang={lang}
+  title={t(lang, 'homeSeoTitle')}
+  description={t(lang, 'homeSeoDescription')}
+  keywords={keywords}
+  jsonLd={jsonLd}
+>
+  <ToolHome lang={lang} />
+
+  <!-- 旧 hash 链接兜底：/#image-ocr -> /tools/image-ocr/ -->
+  <script is:inline define:vars={{ toolIds: TOOLS.map((item) => item.id) }}>
+    (function () {
+      var hash = window.location.hash.slice(1);
+      if (hash && toolIds.indexOf(hash) !== -1) {
+        window.location.replace('/tools/' + hash + '/');
+      }
+    })();
+  </script>
+</AppLayout>

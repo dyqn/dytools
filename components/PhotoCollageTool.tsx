@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useTr } from '../src/i18n/react';
 
 interface UploadedImage {
     file: File;
@@ -195,6 +196,7 @@ const generateLayout = (count: number, direction: LayoutDirection): CollageTempl
 };
 
 const PhotoCollageTool: React.FC = () => {
+    const tr = useTr();
     const [images, setImages] = useState<UploadedImage[]>([]);
     const [layoutDirection, setLayoutDirection] = useState<LayoutDirection>('vertical');
     const [fitMode, setFitMode] = useState<FitMode>('cover');
@@ -212,6 +214,11 @@ const PhotoCollageTool: React.FC = () => {
 
     // 根据当前图片数量和布局方向生成模板
     const currentTemplate = images.length > 0 ? generateLayout(images.length, layoutDirection) : null;
+    const templateName = currentTemplate
+        ? (currentTemplate.name.endsWith('图网格')
+            ? tr('{n}图网格', { n: currentTemplate.slots })
+            : tr(currentTemplate.name))
+        : '';
 
     // 根据宽高比计算实际画布尺寸
     const canvasWidth = aspectRatio.ratio >= 1
@@ -379,11 +386,11 @@ const PhotoCollageTool: React.FC = () => {
 
         } catch (error) {
             console.error('生成拼接图失败:', error);
-            alert('生成拼接图时出错，请重试');
+            alert(tr('生成拼接图时出错，请重试'));
         } finally {
             setIsGenerating(false);
         }
-    }, [images, currentTemplate, canvasWidth, canvasHeight, spacing, backgroundColor, fitMode]);
+    }, [images, currentTemplate, canvasWidth, canvasHeight, spacing, backgroundColor, fitMode, tr]);
 
     const handleDownload = useCallback(() => {
         if (!previewUrl) return;
@@ -405,10 +412,10 @@ const PhotoCollageTool: React.FC = () => {
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-8">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    模板快速拼接
+                    {tr('模板快速拼接')}
                 </p>
                 <p className="text-base font-normal text-gray-500 dark:text-gray-400">
-                    上传多张图片，选择模板自动拼接成一张图片
+                    {tr('上传多张图片，选择模板自动拼接成一张图片')}
                 </p>
             </div>
 
@@ -422,7 +429,7 @@ const PhotoCollageTool: React.FC = () => {
                             <div className="flex flex-col gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                                        上传图片 ({images.length} 张)
+                                        {tr('上传图片 ({n} 张)', { n: images.length })}
                                     </label>
                                     <div className="flex gap-3">
                                         <input
@@ -438,7 +445,7 @@ const PhotoCollageTool: React.FC = () => {
                                                 onClick={clearAllImages}
                                                 className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
                                             >
-                                                清除全部
+                                                {tr('清除全部')}
                                             </button>
                                         )}
                                     </div>
@@ -465,7 +472,7 @@ const PhotoCollageTool: React.FC = () => {
                                             >
                                                 <img
                                                     src={img.url}
-                                                    alt={`图片 ${index + 1}`}
+                                                    alt={tr('图片 {n}', { n: index + 1 })}
                                                     className="w-full aspect-square object-cover rounded border border-gray-200 dark:border-gray-700"
                                                 />
                                                 <button
@@ -494,20 +501,20 @@ const PhotoCollageTool: React.FC = () => {
                             <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800/20 shadow-sm p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                                        拼接预览
+                                        {tr('拼接预览')}
                                     </h3>
                                     <button
                                         onClick={handleDownload}
                                         className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:opacity-90 transition-opacity"
                                     >
                                         <span className="material-symbols-outlined text-xl">download</span>
-                                        下载拼接图
+                                        {tr('下载拼接图')}
                                     </button>
                                 </div>
                                 <div className="flex justify-center h-[450px]">
                                     <img
                                         src={previewUrl}
-                                        alt="拼接预览"
+                                        alt={tr('拼接预览')}
                                         className="max-w-full max-h-full object-contain rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
                                     />
                                 </div>
@@ -519,7 +526,7 @@ const PhotoCollageTool: React.FC = () => {
                                         collections
                                     </span>
                                     <p className="text-gray-500 dark:text-gray-400">
-                                        请上传图片开始制作拼接图
+                                        {tr('请上传图片开始制作拼接图')}
                                     </p>
                                 </div>
                             )
@@ -534,10 +541,10 @@ const PhotoCollageTool: React.FC = () => {
                                 <div className="flex items-center justify-between text-blue-700 dark:text-blue-300">
                                     <div className="flex items-center gap-2">
                                         <span className="material-symbols-outlined text-lg">info</span>
-                                        <span className="text-xs font-medium">当前配置</span>
+                                        <span className="text-xs font-medium">{tr('当前配置')}</span>
                                     </div>
                                     <span className="text-xs font-medium">
-                                        {currentTemplate.name} ({currentTemplate.slots}张) · {canvasWidth} x {canvasHeight}
+                                        {templateName} ({tr('{n}张', { n: currentTemplate.slots })}) · {canvasWidth} x {canvasHeight}
                                     </span>
                                 </div>
                             </div>
@@ -550,7 +557,7 @@ const PhotoCollageTool: React.FC = () => {
                                     {/* 左侧：画布比例 */}
                                     <div>
                                         <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                                            画布比例
+                                            {tr('画布比例')}
                                         </label>
                                         <div className="grid grid-cols-1 gap-2">
                                             {ASPECT_RATIOS.map(ratio => (
@@ -563,7 +570,7 @@ const PhotoCollageTool: React.FC = () => {
                                                             : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
                                                     }`}
                                                 >
-                                                    <span className="font-medium text-sm">{ratio.name}</span>
+                                                    <span className="font-medium text-sm">{tr(ratio.name)}</span>
                                                     <span className="text-xs opacity-70">
                                                         {ratio.id === 'square' && '1:1'}
                                                         {ratio.id === 'portrait' && '3:4'}
@@ -579,7 +586,7 @@ const PhotoCollageTool: React.FC = () => {
                                     {/* 右侧：图片适配 */}
                                     <div>
                                         <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                                            图片适配
+                                            {tr('图片适配')}
                                         </label>
                                         <div className="grid grid-cols-1 gap-2">
                                             <button
@@ -592,9 +599,9 @@ const PhotoCollageTool: React.FC = () => {
                                             >
                                                 <div className="flex items-center gap-2">
                                                     <span className="material-symbols-outlined text-lg">crop_free</span>
-                                                    <span className="font-medium text-sm">填充</span>
+                                                    <span className="font-medium text-sm">{tr('填充')}</span>
                                                 </div>
-                                                <span className="text-xs opacity-70">裁剪</span>
+                                                <span className="text-xs opacity-70">{tr('裁剪')}</span>
                                             </button>
                                             <button
                                                 onClick={() => setFitMode('contain')}
@@ -606,9 +613,9 @@ const PhotoCollageTool: React.FC = () => {
                                             >
                                                 <div className="flex items-center gap-2">
                                                     <span className="material-symbols-outlined text-lg">fit_screen</span>
-                                                    <span className="font-medium text-sm">适应</span>
+                                                    <span className="font-medium text-sm">{tr('适应')}</span>
                                                 </div>
-                                                <span className="text-xs opacity-70">完整</span>
+                                                <span className="text-xs opacity-70">{tr('完整')}</span>
                                             </button>
                                             <button
                                                 onClick={() => setFitMode('fill')}
@@ -620,9 +627,9 @@ const PhotoCollageTool: React.FC = () => {
                                             >
                                                 <div className="flex items-center gap-2">
                                                     <span className="material-symbols-outlined text-lg">open_in_full</span>
-                                                    <span className="font-medium text-sm">拉伸</span>
+                                                    <span className="font-medium text-sm">{tr('拉伸')}</span>
                                                 </div>
-                                                <span className="text-xs opacity-70">变形</span>
+                                                <span className="text-xs opacity-70">{tr('变形')}</span>
                                             </button>
                                         </div>
                                     </div>
@@ -634,7 +641,7 @@ const PhotoCollageTool: React.FC = () => {
                         {images.length >= 2 && images.length <= 3 && (
                             <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800/20 shadow-sm p-4">
                                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                                    布局方向
+                                    {tr('布局方向')}
                                 </label>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
@@ -646,7 +653,7 @@ const PhotoCollageTool: React.FC = () => {
                                         }`}
                                     >
                                         <span className="material-symbols-outlined text-lg">view_column</span>
-                                        <span className="font-medium text-sm">左右</span>
+                                        <span className="font-medium text-sm">{tr('左右')}</span>
                                     </button>
                                     <button
                                         onClick={() => setLayoutDirection('horizontal')}
@@ -657,7 +664,7 @@ const PhotoCollageTool: React.FC = () => {
                                         }`}
                                     >
                                         <span className="material-symbols-outlined text-lg">view_agenda</span>
-                                        <span className="font-medium text-sm">上下</span>
+                                        <span className="font-medium text-sm">{tr('上下')}</span>
                                     </button>
                                 </div>
                             </div>
@@ -666,12 +673,12 @@ const PhotoCollageTool: React.FC = () => {
                         {/* 其他设置 */}
                         <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800/20 shadow-sm p-4">
                             <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                                其他设置
+                                {tr('其他设置')}
                             </label>
                             <div className="flex flex-col gap-4">
                                 <div>
                                     <label className="block text-xs text-gray-600 dark:text-gray-400 mb-2">
-                                        基准尺寸
+                                        {tr('基准尺寸')}
                                     </label>
                                     <select
                                         value={canvasBaseSize}
@@ -686,7 +693,7 @@ const PhotoCollageTool: React.FC = () => {
                                 </div>
                                 <div>
                                     <label className="block text-xs text-gray-600 dark:text-gray-400 mb-2">
-                                        图片间距: {spacing}px
+                                        {tr('图片间距:')} {spacing}px
                                     </label>
                                     <input
                                         type="range"
@@ -699,7 +706,7 @@ const PhotoCollageTool: React.FC = () => {
                                 </div>
                                 <div>
                                     <label className="block text-xs text-gray-600 dark:text-gray-400 mb-2">
-                                        背景颜色
+                                        {tr('背景颜色')}
                                     </label>
                                     <div className="flex items-center gap-2">
                                         <input
@@ -723,7 +730,7 @@ const PhotoCollageTool: React.FC = () => {
                                 className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white border border-gray-300 dark:border-gray-600 rounded-lg font-semibold shadow hover:opacity-90 transition-opacity"
                             >
                                 <span className="material-symbols-outlined text-xl">download</span>
-                                <span>保存图像</span>
+                                <span>{tr('保存图像')}</span>
                             </button>
                         )}
                     </div>

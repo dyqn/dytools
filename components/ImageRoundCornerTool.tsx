@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useTr } from '../src/i18n/react';
 
 const ImageRoundCornerTool: React.FC = () => {
+    const tr = useTr();
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string>('');
     const [borderRadius, setBorderRadius] = useState<number>(20);
@@ -14,7 +16,7 @@ const ImageRoundCornerTool: React.FC = () => {
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
-            setError('请选择图片文件');
+            setError(tr('请选择图片文件'));
             return;
         }
 
@@ -27,7 +29,7 @@ const ImageRoundCornerTool: React.FC = () => {
             setPreviewUrl(dataUrl);
         };
         reader.readAsDataURL(file);
-    }, []);
+    }, [tr]);
 
     // 处理粘贴事件
     useEffect(() => {
@@ -80,7 +82,7 @@ const ImageRoundCornerTool: React.FC = () => {
         img.onload = () => {
             const canvas = canvasRef.current;
             if (!canvas) {
-                setError('Canvas 创建失败');
+                setError(tr('Canvas 创建失败'));
                 setIsProcessing(false);
                 return;
             }
@@ -90,7 +92,7 @@ const ImageRoundCornerTool: React.FC = () => {
 
             const ctx = canvas.getContext('2d');
             if (!ctx) {
-                setError('Canvas 上下文创建失败');
+                setError(tr('Canvas 上下文创建失败'));
                 setIsProcessing(false);
                 return;
             }
@@ -124,7 +126,7 @@ const ImageRoundCornerTool: React.FC = () => {
             // 导出为 PNG 并下载
             canvas.toBlob((blob) => {
                 if (!blob) {
-                    setError('图片处理失败');
+                    setError(tr('图片处理失败'));
                     setIsProcessing(false);
                     return;
                 }
@@ -143,12 +145,12 @@ const ImageRoundCornerTool: React.FC = () => {
         };
 
         img.onerror = () => {
-            setError('图片加载失败');
+            setError(tr('图片加载失败'));
             setIsProcessing(false);
         };
 
         img.src = previewUrl;
-    }, [previewUrl, selectedFile, borderRadius]);
+    }, [previewUrl, selectedFile, borderRadius, tr]);
 
     // 计算最大圆角值对应的像素
     const maxRadiusPx = Math.min(imageSize.width, imageSize.height) / 2;
@@ -161,8 +163,8 @@ const ImageRoundCornerTool: React.FC = () => {
     return (
         <div className="flex w-full flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-6xl flex-col items-center gap-2 text-center mb-8">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">图片圆角处理</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">快速为您的图片添加圆角效果，支持自定义圆角大小</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('图片圆角处理')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('快速为您的图片添加圆角效果，支持自定义圆角大小')}</p>
             </div>
 
             <canvas ref={canvasRef} className="hidden" />
@@ -180,12 +182,12 @@ const ImageRoundCornerTool: React.FC = () => {
                             <span className="material-symbols-outlined text-5xl text-gray-400 dark:text-gray-500">rounded_corner</span>
                             <div className="flex flex-col items-center gap-2">
                                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                    拖拽图片至此或粘贴图片
+                                    {tr('拖拽图片至此或粘贴图片')}
                                 </p>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">支持 JPG, PNG, BMP, GIF 等格式</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">{tr('支持 JPG, PNG, BMP, GIF 等格式')}</p>
                             </div>
                             <span className="flex h-10 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10 px-4 text-sm font-bold text-gray-800 dark:text-white transition-colors hover:bg-gray-200 dark:hover:bg-white/20">
-                                点击选择文件
+                                {tr('点击选择文件')}
                             </span>
                             <input
                                 type="file"
@@ -201,7 +203,7 @@ const ImageRoundCornerTool: React.FC = () => {
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                         <span className="material-symbols-outlined text-xl">image</span>
-                                        原始图片
+                                        {tr('原始图片')}
                                     </h3>
                                     <button
                                         onClick={() => {
@@ -211,7 +213,7 @@ const ImageRoundCornerTool: React.FC = () => {
                                         }}
                                         className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                                     >
-                                        更换图片
+                                        {tr('更换图片')}
                                     </button>
                                 </div>
                                 <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-gray-200 dark:border-gray-700 p-4 min-h-[300px]">
@@ -233,7 +235,7 @@ const ImageRoundCornerTool: React.FC = () => {
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
                                         <span className="material-symbols-outlined text-xl">rounded_corner</span>
-                                        圆角预览
+                                        {tr('圆角预览')}
                                     </h3>
                                 </div>
 
@@ -258,7 +260,7 @@ const ImageRoundCornerTool: React.FC = () => {
                                 {/* 圆角调节 */}
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between px-1">
-                                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">圆角大小</h3>
+                                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tr('圆角大小')}</h3>
                                         <span className="text-sm font-medium text-primary">
                                             {borderRadius}% {imageSize.width > 0 && `(${currentRadiusPx}px)`}
                                         </span>
@@ -273,19 +275,19 @@ const ImageRoundCornerTool: React.FC = () => {
                                         className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-primary"
                                     />
                                     <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 px-1">
-                                        <span>无圆角</span>
-                                        <span>正圆</span>
+                                        <span>{tr('无圆角')}</span>
+                                        <span>{tr('正圆')}</span>
                                     </div>
                                 </div>
 
                                 {/* 快捷预设 */}
                                 <div className="flex gap-2 flex-wrap">
                                     {[
-                                        { label: '无', value: 0 },
-                                        { label: '小', value: 10 },
-                                        { label: '中', value: 25 },
-                                        { label: '大', value: 50 },
-                                        { label: '正圆', value: 100 },
+                                        { label: tr('无'), value: 0 },
+                                        { label: tr('小'), value: 10 },
+                                        { label: tr('中'), value: 25 },
+                                        { label: tr('大'), value: 50 },
+                                        { label: tr('正圆'), value: 100 },
                                     ].map((preset) => (
                                         <button
                                             key={preset.value}
@@ -310,18 +312,18 @@ const ImageRoundCornerTool: React.FC = () => {
                                     {isProcessing ? (
                                         <>
                                             <div className="spinner" style={{ width: '16px', height: '16px', borderWidth: '2px' }}></div>
-                                            <span className="truncate">处理中...</span>
+                                            <span className="truncate">{tr('处理中...')}</span>
                                         </>
                                     ) : (
                                         <>
                                             <span className="material-symbols-outlined">download</span>
-                                            <span className="truncate">下载圆角图片 (PNG)</span>
+                                            <span className="truncate">{tr('下载圆角图片 (PNG)')}</span>
                                         </>
                                     )}
                                 </button>
 
                                 <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                                    导出为 PNG 格式以保留透明背景
+                                    {tr('导出为 PNG 格式以保留透明背景')}
                                 </p>
                             </div>
                         </div>

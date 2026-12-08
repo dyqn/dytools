@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { loadKatex } from '../utils/loadKatex.mts';
+import { useTr } from '../src/i18n/react';
 
 // Declare KaTeX global
 declare global {
@@ -185,6 +186,7 @@ const FORMULA_TEMPLATES = [
 type LatexWrapperType = 'none' | '$$' | '$' | 'equation';
 
 const MathFormulaEditor: React.FC = () => {
+    const tr = useTr();
     const [latexInput, setLatexInput] = useState<string>('');
     const [renderedHtml, setRenderedHtml] = useState<string>('');
     const [mathmlOutput, setMathmlOutput] = useState<string>('');
@@ -209,7 +211,7 @@ const MathFormulaEditor: React.FC = () => {
         }
 
         if (!window.katex) {
-            setError('KaTeX 库未加载,请刷新页面重试。');
+            setError(tr('KaTeX 库未加载,请刷新页面重试。'));
             return;
         }
 
@@ -235,17 +237,17 @@ const MathFormulaEditor: React.FC = () => {
             setError(null);
         } catch (err: any) {
             console.error('KaTeX render error:', err);
-            setError(err.message || '公式渲染失败');
+            setError(err.message || tr('公式渲染失败'));
             setRenderedHtml('');
             setMathmlOutput('');
         }
-    }, []);
+    }, [tr]);
 
     // 按需加载 KaTeX
     useEffect(() => {
         loadKatex().catch(err => {
             console.error('KaTeX 加载失败:', err);
-            setError('KaTeX 加载失败，请刷新页面重试');
+            setError(tr('KaTeX 加载失败，请刷新页面重试'));
         });
     }, []);
 
@@ -302,9 +304,9 @@ const MathFormulaEditor: React.FC = () => {
         }
 
         navigator.clipboard.writeText(textToCopy).then(() => {
-            showNotification('已复制 LaTeX 格式到剪贴板!');
+            showNotification(tr('已复制 LaTeX 格式到剪贴板!'));
         }).catch(err => console.error('Failed to copy LaTeX: ', err));
-    }, [latexInput, latexWrapper, showNotification]);
+    }, [latexInput, latexWrapper, showNotification, tr]);
 
     const handleCopyForWord = useCallback(async () => {
         if (!mathmlOutput) return;
@@ -318,18 +320,18 @@ const MathFormulaEditor: React.FC = () => {
             });
 
             await navigator.clipboard.write([clipboardItem]);
-            showNotification('已复制到 Word 格式!');
+            showNotification(tr('已复制到 Word 格式!'));
         } catch (err) {
             // 如果浏览器不支持 ClipboardItem，回退到普通复制
             console.error('Failed to copy for Word with ClipboardItem: ', err);
             try {
                 await navigator.clipboard.writeText(mathmlOutput);
-                showNotification('已复制到 Word 格式!');
+                showNotification(tr('已复制到 Word 格式!'));
             } catch (fallbackErr) {
                 console.error('Failed to copy for Word: ', fallbackErr);
             }
         }
-    }, [mathmlOutput, showNotification]);
+    }, [mathmlOutput, showNotification, tr]);
 
     const insertSymbol = useCallback((latex: string) => {
         if (!textareaRef.current) return;
@@ -359,8 +361,8 @@ const MathFormulaEditor: React.FC = () => {
     return (
         <div className="flex w-full flex-col items-center px-4 py-6 sm:px-6 lg:px-8">
             <div className="flex w-full max-w-7xl flex-col items-center gap-2 text-center mb-6">
-                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">LaTeX 数学公式编辑器</p>
-                <p className="text-base font-normal text-gray-500 dark:text-gray-400">在线编辑 LaTeX 数学公式,实时预览并支持复制为多种格式。</p>
+                <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">{tr('LaTeX 数学公式编辑器')}</p>
+                <p className="text-base font-normal text-gray-500 dark:text-gray-400">{tr('在线编辑 LaTeX 数学公式,实时预览并支持复制为多种格式。')}</p>
             </div>
 
             {(copyLatexSuccess || copyMathmlSuccess) && (
@@ -384,7 +386,7 @@ const MathFormulaEditor: React.FC = () => {
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
                         }`}
                     >
-                        快捷符号
+                        {tr('快捷符号')}
                     </button>
                     <button
                         onClick={() => setActiveTab('templates')}
@@ -395,13 +397,13 @@ const MathFormulaEditor: React.FC = () => {
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
                         }`}
                     >
-                        公式模板
+                        {tr('公式模板')}
                     </button>
                     <button
                         onClick={handleClear}
                         className="ml-auto mr-3 flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                     >
-                        <span className="material-symbols-outlined text-base">delete</span>清空
+                        <span className="material-symbols-outlined text-base">delete</span>{tr('清空')}
                     </button>
                 </div>
 
@@ -419,7 +421,7 @@ const MathFormulaEditor: React.FC = () => {
                                             : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
                                     }`}
                                 >
-                                    {category}
+                                    {tr(category)}
                                 </button>
                             ))}
                         </div>
@@ -427,11 +429,11 @@ const MathFormulaEditor: React.FC = () => {
                             {SYMBOL_CATEGORIES[activeCategory as keyof typeof SYMBOL_CATEGORIES].map((item, index) => (
                                 <button
                                     key={index}
-                                    onClick={() => insertSymbol(item.latex)}
+                                    onClick={() => insertSymbol(tr(item.latex))}
                                     className="h-10 flex items-center justify-center bg-gray-50 dark:bg-gray-700 hover:bg-primary/10 dark:hover:bg-primary/20 border border-gray-200 dark:border-gray-600 rounded text-lg transition-colors"
-                                    title={item.latex}
+                                    title={tr(item.latex)}
                                 >
-                                    {item.symbol}
+                                    {tr(item.symbol)}
                                 </button>
                             ))}
                         </div>
@@ -467,15 +469,15 @@ const MathFormulaEditor: React.FC = () => {
                                         title={template.latex}
                                     >
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">{template.name}</span>
-                                            <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded">{template.category}</span>
+                                            <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">{tr(template.name)}</span>
+                                            <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded">{tr(template.category)}</span>
                                         </div>
                                         {/* 渲染的公式预览 */}
                                         <div className="bg-white dark:bg-gray-800 rounded p-2 flex items-center justify-center min-h-[60px] overflow-x-auto">
                                             {renderedPreview ? (
                                                 <div className="text-gray-900 dark:text-gray-100" style={{ fontSize: '0.9rem' }} dangerouslySetInnerHTML={{ __html: renderedPreview }} />
                                             ) : (
-                                                <span className="text-xs text-gray-400">预览加载中...</span>
+                                                <span className="text-xs text-gray-400">{tr('预览加载中...')}</span>
                                             )}
                                         </div>
                                     </button>
@@ -489,20 +491,20 @@ const MathFormulaEditor: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 border border-gray-200 dark:border-gray-700">
                     <div className="bg-white dark:bg-gray-800 p-4 border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-gray-700">
                         <div className="flex items-center justify-between mb-2">
-                            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">LaTeX 代码</h3>
-                            <span className="text-xs text-gray-400">{latexInput.length} 字符</span>
+                            <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{tr('LaTeX 代码')}</h3>
+                            <span className="text-xs text-gray-400">{tr('{n} 字符', { n: latexInput.length })}</span>
                         </div>
                         <textarea
                             ref={textareaRef}
                             value={latexInput}
                             onChange={(e) => setLatexInput(e.target.value)}
                             className="w-full h-64 resize-none rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/50 p-3 text-sm font-mono"
-                            placeholder="在此输入 LaTeX 代码..."
+                            placeholder={tr('在此输入 LaTeX 代码...')}
                         ></textarea>
                     </div>
 
                     <div className="bg-gray-50 dark:bg-gray-900/50 p-4">
-                        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">实时预览</h3>
+                        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{tr('实时预览')}</h3>
                         <div className="w-full h-64 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center overflow-auto p-4">
                             {error ? (
                                 <div className="text-red-500 text-sm text-center">
@@ -514,12 +516,12 @@ const MathFormulaEditor: React.FC = () => {
                             ) : (
                                 <div className="text-gray-400 text-sm text-center">
                                     <span className="material-symbols-outlined text-4xl block mb-2 opacity-50">calculate</span>
-                                    输入公式后将在此处显示预览
+                                    {tr('输入公式后将在此处显示预览')}
                                 </div>
                             )}
                         </div>
                         <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                            <p>💡 提示: 输入中文请使用 \text{'{'}中文{'}'} 格式,或点击"文本"分类中的模板</p>
+                            <p>{tr('💡 提示: 输入中文请使用 \\text{中文} 格式,或点击"文本"分类中的模板')}</p>
                         </div>
                     </div>
                 </div>
@@ -532,10 +534,10 @@ const MathFormulaEditor: React.FC = () => {
                             onChange={(e) => setLatexWrapper(e.target.value as LatexWrapperType)}
                             className="text-xs px-2 py-1.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/50"
                         >
-                            <option value="none">无包裹</option>
-                            <option value="$$">$$ 包裹</option>
-                            <option value="$">$ 包裹</option>
-                            <option value="equation">\begin{'{'}equation{'}'} 包裹</option>
+                            <option value="none">{tr('无包裹')}</option>
+                            <option value="$$">{tr('$$ 包裹')}</option>
+                            <option value="$">{tr('$ 包裹')}</option>
+                            <option value="equation">{tr('\\begin{equation} 包裹')}</option>
                         </select>
                         <button
                             onClick={handleCopyLatex}
@@ -543,7 +545,7 @@ const MathFormulaEditor: React.FC = () => {
                             className="flex items-center gap-1 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <span className="material-symbols-outlined text-base">content_copy</span>
-                            复制 LaTeX 代码
+                            {tr('复制 LaTeX 代码')}
                         </button>
                     </div>
                     <button
@@ -552,7 +554,7 @@ const MathFormulaEditor: React.FC = () => {
                         className="flex items-center gap-1 px-4 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded text-sm font-medium hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <span className="material-symbols-outlined text-base">content_copy</span>
-                        复制到 Word
+                        {tr('复制到 Word')}
                     </button>
                 </div>
             </div>

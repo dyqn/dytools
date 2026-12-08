@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { InitializationSummary, OcrResult, PaddleOCRCreateOptions } from '@paddleocr/paddleocr-js';
+import { useTr } from '../src/i18n/react';
 
 type OcrLanguage = 'ch' | 'chinese_cht' | 'en' | 'japan';
 type ToolStatus = 'idle' | 'initializing' | 'ready' | 'processing';
@@ -158,12 +159,13 @@ const loadImageElement = (src: string) => new Promise<HTMLImageElement>((resolve
 
 const ImageOcrTool: React.FC = () => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const tr = useTr();
     const [previewUrl, setPreviewUrl] = useState<string>('');
     const [annotatedUrl, setAnnotatedUrl] = useState<string>('');
     const [ocrResult, setOcrResult] = useState<OcrResult | null>(null);
     const [language, setLanguage] = useState<OcrLanguage>('ch');
     const [status, setStatus] = useState<ToolStatus>('idle');
-    const [statusMessage, setStatusMessage] = useState<string>(INITIAL_STATUS_MESSAGE);
+    const [statusMessage, setStatusMessage] = useState<string>(tr(INITIAL_STATUS_MESSAGE));
     const [error, setError] = useState<string | null>(null);
     const [copied, setCopied] = useState<boolean>(false);
     const [initSummary, setInitSummary] = useState<InitializationSummary | null>(null);
@@ -405,15 +407,15 @@ const ImageOcrTool: React.FC = () => {
         setStatus(ocrRef.current ? 'ready' : 'idle');
         setStatusMessage(
             source === 'paste'
-                ? '已从剪贴板导入图片，点击“识别”开始处理。'
+                ? tr('已从剪贴板导入图片，点击“识别”开始处理。')
                 : source === 'drop'
-                    ? '图片已拖入，点击“识别”开始处理。'
+                    ? tr('图片已拖入，点击“识别”开始处理。')
                     : source === 'replace'
-                        ? '图片已替换，点击“识别”重新处理。'
-                        : '图片已就绪，点击“识别”开始处理。'
+                        ? tr('图片已替换，点击“识别”重新处理。')
+                        : tr('图片已就绪，点击“识别”开始处理。')
         );
         setIsDragActive(false);
-    }, [resetOutput]);
+    }, [resetOutput, tr]);
 
     useEffect(() => {
         const handlePaste = (event: ClipboardEvent) => {
@@ -449,7 +451,7 @@ const ImageOcrTool: React.FC = () => {
         setInitSummary(null);
         setDownloadTasks([]);
         setStatus('initializing');
-        setStatusMessage('正在准备模型与运行时资源...');
+        setStatusMessage(tr('正在准备模型与运行时资源...'));
         setError(null);
 
         const { ocrRuntime } = await ensureSdkModules();
@@ -484,10 +486,10 @@ const ImageOcrTool: React.FC = () => {
         currentLanguageRef.current = language;
         setInitSummary(summary);
         setStatus('ready');
-        setStatusMessage('模型已就绪，现在可以继续识别新图片。');
+        setStatusMessage(tr('模型已就绪，现在可以继续识别新图片。'));
 
         return instance;
-    }, [disposeEngine, ensureSdkModules, language, trackedModelFetch]);
+    }, [disposeEngine, ensureSdkModules, language, trackedModelFetch, tr]);
 
     const handleRecognize = useCallback(async () => {
         if (!selectedFile || !previewUrl) {
@@ -497,7 +499,7 @@ const ImageOcrTool: React.FC = () => {
 
         resetOutput();
         setError(null);
-        setStatusMessage('正在准备识别任务...');
+        setStatusMessage(tr('正在准备识别任务...'));
 
         try {
             const { ocrVizRuntime } = await ensureSdkModules();
@@ -506,7 +508,7 @@ const ImageOcrTool: React.FC = () => {
             if (!mountedRef.current) return;
 
             setStatus('processing');
-            setStatusMessage('正在识别图片中的文字，请稍候...');
+            setStatusMessage(tr('正在识别图片中的文字，请稍候...'));
 
             const [result] = await engine.predict(selectedFile, {
                 textRecScoreThresh: DEFAULT_SCORE_THRESHOLD,
@@ -528,8 +530,8 @@ const ImageOcrTool: React.FC = () => {
             setStatus('ready');
             setStatusMessage(
                 result.items.length
-                    ? '识别完成，可直接复制文本或导出结果。'
-                    : '识别完成，但当前图片中没有提取到明显文字。'
+                    ? tr('识别完成，可直接复制文本或导出结果。')
+                    : tr('识别完成，但当前图片中没有提取到明显文字。')
             );
         } catch (ocrError) {
             if (!mountedRef.current) return;
@@ -539,11 +541,11 @@ const ImageOcrTool: React.FC = () => {
             setStatus(ocrRef.current ? 'ready' : 'idle');
             setStatusMessage(
                 ocrRef.current
-                    ? '模型仍可继续使用，您可以更换图片后再试一次。'
-                    : INITIAL_STATUS_MESSAGE
+                    ? tr('模型仍可继续使用，您可以更换图片后再试一次。')
+                    : tr(INITIAL_STATUS_MESSAGE)
             );
         }
-    }, [ensureEngine, ensureSdkModules, previewUrl, resetOutput, selectedFile]);
+    }, [ensureEngine, ensureSdkModules, previewUrl, resetOutput, selectedFile, tr]);
 
     const handleCopyText = useCallback(async () => {
         if (!resultText) return;
@@ -601,8 +603,8 @@ const ImageOcrTool: React.FC = () => {
         setStatus(ocrRef.current ? 'ready' : 'idle');
         setStatusMessage(
             ocrRef.current
-                ? '模型仍已就绪，拖拽、粘贴或选择新图片即可继续识别。'
-                : INITIAL_STATUS_MESSAGE
+                ? tr('模型仍已就绪，拖拽、粘贴或选择新图片即可继续识别。')
+                : tr(INITIAL_STATUS_MESSAGE)
         );
 
         if (uploadInputRef.current) {
@@ -612,7 +614,7 @@ const ImageOcrTool: React.FC = () => {
         if (replaceInputRef.current) {
             replaceInputRef.current.value = '';
         }
-    }, [resetOutput]);
+    }, [resetOutput, tr]);
 
     const uploadZoneClassName = isDragActive
         ? 'border-primary bg-primary/5 shadow-[0_0_0_6px_rgba(96,122,251,0.08)] dark:bg-primary/10'
@@ -633,35 +635,35 @@ const ImageOcrTool: React.FC = () => {
                 : '0%';
 
     const statusHeading = status === 'initializing'
-        ? `${activeDownloadTask?.label ?? '模型资源'}下载中`
+        ? tr('{name}下载中', { name: tr(activeDownloadTask?.label ?? '模型资源') })
         : status === 'processing'
-            ? '正在识别图片中的文字'
+            ? tr('正在识别图片中的文字')
             : initSummary
-                ? '模型已就绪'
+                ? tr('模型已就绪')
                 : selectedFile
-                    ? '图片已就绪'
-                    : '等待上传图片';
+                    ? tr('图片已就绪')
+                    : tr('等待上传图片');
 
     const statusBadge = status === 'initializing'
-        ? (downloadProgress !== null ? `${downloadProgress}%` : '下载中')
+        ? (downloadProgress !== null ? `${downloadProgress}%` : tr('下载中'))
         : status === 'processing'
-            ? '处理中'
+            ? tr('处理中')
             : initSummary
-                ? '就绪'
+                ? tr('就绪')
                 : '';
 
     const statusDetail = status === 'initializing' && activeDownloadTask
-        ? `当前阶段：${activeDownloadTask.label}`
+        ? `${tr('当前阶段：')}${tr(activeDownloadTask.label)}`
         : statusMessage;
 
     return (
         <div className="flex w-full flex-col items-center px-4 py-3 sm:px-6 lg:px-8">
             <div className="mb-2 flex w-full max-w-6xl flex-col items-center gap-1.5 text-center">
                 <p className="text-3xl font-black leading-tight tracking-tighter text-gray-900 dark:text-white sm:text-4xl">
-                    图片 OCR 识别
+                    {tr('图片 OCR 识别')}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-                    上传、拖拽或直接粘贴图片，快速提取文字并整理结果。
+                    {tr('上传、拖拽或直接粘贴图片，快速提取文字并整理结果。')}
                 </p>
             </div>
 
@@ -698,7 +700,7 @@ const ImageOcrTool: React.FC = () => {
 
                 {error && (
                     <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-                        {error}
+                        {tr(error)}
                     </div>
                 )}
 
@@ -723,14 +725,14 @@ const ImageOcrTool: React.FC = () => {
                                 </span>
                                 <div className="space-y-2">
                                     <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                        拖拽图片到这里，或点击选择文件
+                                        {tr('拖拽图片到这里，或点击选择文件')}
                                     </p>
                                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                                        支持拖拽与 Ctrl/Cmd + V 直接粘贴截图
+                                        {tr('支持拖拽与 Ctrl/Cmd + V 直接粘贴截图')}
                                     </p>
                                 </div>
                                 <span className="flex h-11 min-w-[104px] items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-white shadow-sm">
-                                    选择图片
+                                    {tr('选择图片')}
                                 </span>
                                 <input
                                     ref={uploadInputRef}
@@ -758,7 +760,7 @@ const ImageOcrTool: React.FC = () => {
                                     <div className="space-y-1">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <p className="text-base font-semibold text-gray-900 dark:text-white">
-                                                图片预览
+                                                {tr('图片预览')}
                                             </p>
                                             <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-white/5 dark:text-gray-300">
                                                 {selectedFile.name}
@@ -768,14 +770,14 @@ const ImageOcrTool: React.FC = () => {
                                             </span>
                                         </div>
                                         <p className="text-sm text-gray-500 dark:text-gray-400">
-                                            拖拽新图片或按 Ctrl/Cmd + V，可直接替换当前内容。
+                                            {tr('拖拽新图片或按 Ctrl/Cmd + V，可直接替换当前内容。')}
                                         </p>
                                     </div>
 
                                     <div className="flex flex-wrap gap-2">
                                         <label className="inline-flex min-w-[104px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
                                             <span className="material-symbols-outlined text-base">sync</span>
-                                            更换图片
+                                            {tr('更换图片')}
                                             <input
                                                 ref={replaceInputRef}
                                                 type="file"
@@ -789,7 +791,7 @@ const ImageOcrTool: React.FC = () => {
                                             className="inline-flex min-w-[88px] items-center justify-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                                         >
                                             <span className="material-symbols-outlined text-base">delete</span>
-                                            清空
+                                            {tr('清空')}
                                         </button>
                                     </div>
                                 </div>
@@ -812,7 +814,7 @@ const ImageOcrTool: React.FC = () => {
                                         className="max-h-[360px] max-w-full rounded-xl object-contain"
                                     />
                                     <div className="pointer-events-none absolute right-4 top-4 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100">
-                                        点击放大
+                                        {tr('点击放大')}
                                     </div>
                                 </div>
                             </div>
@@ -824,10 +826,10 @@ const ImageOcrTool: React.FC = () => {
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between gap-3">
                                     <p className="text-base font-semibold text-gray-900 dark:text-white">
-                                        语言模型
+                                        {tr('语言模型')}
                                     </p>
                                     <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                                        {activeLanguage?.description}
+                                        {activeLanguage ? tr(activeLanguage.description) : ''}
                                     </p>
                                 </div>
                                 <div className="relative">
@@ -839,7 +841,7 @@ const ImageOcrTool: React.FC = () => {
                                     >
                                         {LANGUAGE_OPTIONS.map(option => (
                                             <option key={option.value} value={option.value}>
-                                                {option.label}
+                                                {tr(option.label)}
                                             </option>
                                         ))}
                                     </select>
@@ -851,7 +853,7 @@ const ImageOcrTool: React.FC = () => {
 
                             {engineNeedsRefresh && (
                                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
-                                    语言已变更，下次点击“识别”时会自动切换模型。
+                                    {tr('语言已变更，下次点击“识别”时会自动切换模型。')}
                                 </div>
                             )}
 
@@ -867,16 +869,16 @@ const ImageOcrTool: React.FC = () => {
                                     document_scanner
                                 </span>
                                 {status === 'processing'
-                                    ? '识别中...'
+                                    ? tr('识别中...')
                                     : status === 'initializing'
-                                        ? '初始化模型...'
-                                        : '识别'}
+                                        ? tr('初始化模型...')
+                                        : tr('识别')}
                             </button>
 
                             <div className="grid grid-cols-3 gap-2">
                                 <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-gray-800 dark:bg-gray-900/40">
                                     <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                        行数
+                                        {tr('行数')}
                                     </p>
                                     <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
                                         {ocrResult?.items.length ?? '--'}
@@ -884,7 +886,7 @@ const ImageOcrTool: React.FC = () => {
                                 </div>
                                 <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-gray-800 dark:bg-gray-900/40">
                                     <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                        字符
+                                        {tr('字符')}
                                     </p>
                                     <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
                                         {recognizedText ? textCharacterCount : '--'}
@@ -892,7 +894,7 @@ const ImageOcrTool: React.FC = () => {
                                 </div>
                                 <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-gray-800 dark:bg-gray-900/40">
                                     <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                        耗时
+                                        {tr('耗时')}
                                     </p>
                                     <p className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
                                         {ocrResult ? `${Math.round(ocrResult.metrics.totalMs)} ms` : '--'}
@@ -904,10 +906,10 @@ const ImageOcrTool: React.FC = () => {
                                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                                            识别结果
+                                            {tr('识别结果')}
                                         </p>
                                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            点击文本框可放大查看
+                                            {tr('点击文本框可放大查看')}
                                         </p>
                                     </div>
 
@@ -924,7 +926,7 @@ const ImageOcrTool: React.FC = () => {
                                             <span className="material-symbols-outlined text-base">
                                                 {isFormattedResult ? 'history' : 'auto_awesome'}
                                             </span>
-                                            {isFormattedResult ? '恢复原文' : '格式化'}
+                                            {isFormattedResult ? tr('恢复原文') : tr('格式化')}
                                         </button>
                                         <button
                                             onClick={handleCopyText}
@@ -934,7 +936,7 @@ const ImageOcrTool: React.FC = () => {
                                             <span className="material-symbols-outlined text-base">
                                                 {copied ? 'check' : 'content_copy'}
                                             </span>
-                                            {copied ? '已复制' : '复制文本'}
+                                            {copied ? tr('已复制') : tr('复制文本')}
                                         </button>
                                         <button
                                             onClick={handleDownloadText}
@@ -942,7 +944,7 @@ const ImageOcrTool: React.FC = () => {
                                             className="inline-flex min-w-[108px] items-center justify-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-white/10"
                                         >
                                             <span className="material-symbols-outlined text-base">description</span>
-                                            下载文件
+                                            {tr('下载文件')}
                                         </button>
                                     </div>
                                 </div>
@@ -954,11 +956,11 @@ const ImageOcrTool: React.FC = () => {
                                         spellCheck={false}
                                         onClick={() => setExpandedPanel('text')}
                                         className="h-[240px] w-full resize-none rounded-2xl border border-primary/20 bg-white px-4 py-3 text-sm leading-6 text-gray-800 outline-none transition-shadow focus:border-primary/40 focus:shadow-[0_0_0_4px_rgba(96,122,251,0.08)] dark:border-primary/15 dark:bg-gray-950/30 dark:text-gray-100 xl:h-[280px]"
-                                        placeholder="识别完成后，文字会显示在这里"
+                                        placeholder={tr('识别完成后，文字会显示在这里')}
                                     />
                                     {resultText && (
                                         <div className="pointer-events-none absolute right-4 top-4 rounded-full bg-black/65 px-3 py-1.5 text-xs font-medium text-white">
-                                            点击放大
+                                            {tr('点击放大')}
                                         </div>
                                     )}
                                 </div>
@@ -980,12 +982,12 @@ const ImageOcrTool: React.FC = () => {
                         <div className="mb-4 flex items-center justify-between gap-3">
                             <div>
                                 <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                                    {expandedPanel === 'image' ? '识别预览' : '识别结果'}
+                                    {expandedPanel === 'image' ? tr('识别预览') : tr('识别结果')}
                                 </p>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
                                     {expandedPanel === 'image'
-                                        ? (annotatedUrl ? '当前显示识别后的标注效果' : '当前显示原图')
-                                        : (isFormattedResult ? '当前为格式化后的文本' : '当前为原始识别文本')}
+                                        ? (annotatedUrl ? tr('当前显示识别后的标注效果') : tr('当前显示原图'))
+                                        : (isFormattedResult ? tr('当前为格式化后的文本') : tr('当前为原始识别文本'))}
                                 </p>
                             </div>
                             <button
