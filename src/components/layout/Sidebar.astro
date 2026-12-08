@@ -17,11 +17,11 @@ const itemClass = (id: string) =>
     : 'text-gray-500 dark:text-gray-400 hover:bg-gray-200/50 hover:text-gray-900 dark:hover:bg-gray-700/50 dark:hover:text-gray-100';
 ---
 
-<aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border-light bg-gray-100 dark:border-border-dark dark:bg-gray-800 md:flex">
+<aside class="sticky top-10 my-10 hidden h-[calc(100vh-80px)] w-64 shrink-0 flex-col overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 md:flex">
   <!-- 顶部 Logo 与标题 -->
-  <div class="flex items-center gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+  <div class="flex items-center gap-3 px-6 py-4">
     <a href={lang === 'zh' ? '/' : '/en/'} class="shrink-0 rounded-lg transition-opacity hover:opacity-80" title={t(lang, 'home')} aria-label={t(lang, 'home')}>
-      <img src="/logo.svg" alt={t(lang, 'brand')} class="h-8 w-8" loading="eager" />
+      <img src="/logo.svg" alt={t(lang, 'brand')} class="h-6 w-6" loading="eager" />
     </a>
     <a href={lang === 'zh' ? '/' : '/en/'} class="text-left transition-opacity hover:opacity-80" title={t(lang, 'home')} aria-label={t(lang, 'home')}>
       <span class="text-base font-medium leading-normal text-gray-900 dark:text-gray-100">{t(lang, 'brand')}</span>
@@ -49,7 +49,7 @@ const itemClass = (id: string) =>
 
       <!-- 分类与工具 -->
       {
-        TOOL_CATEGORIES.map((category) => (
+        TOOL_CATEGORIES.map((category, index) => (
           <div class="flex flex-col">
             <button
               type="button"
@@ -62,14 +62,14 @@ const itemClass = (id: string) =>
               </div>
               <span
                 data-category-icon={category.id}
-                class="material-symbols-outlined rotate-180 text-lg text-gray-400 transition-transform duration-200 dark:text-gray-500"
+                class={`material-symbols-outlined text-lg text-gray-400 transition-transform duration-200 dark:text-gray-500 ${index === 0 ? 'rotate-180' : ''}`}
               >
                 expand_more
               </span>
             </button>
             <div
               data-category-content={category.id}
-              class="max-h-[60rem] overflow-hidden opacity-100 transition-all duration-200"
+              class={`overflow-hidden transition-all duration-200 ${index === 0 ? 'max-h-[60rem] opacity-100' : 'max-h-0 opacity-0'}`}
             >
               <div class="flex flex-col gap-1 pb-2 pl-4 pt-1">
                 {category.tools.map((item) => (
@@ -97,7 +97,7 @@ const itemClass = (id: string) =>
   </nav>
 
   <!-- 底部工具区 -->
-  <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4 dark:border-gray-700">
+  <div class="flex items-center justify-between px-6 py-4">
     <div class="flex items-center gap-4">
       <a
         href="https://github.com/dyqn/dytools"

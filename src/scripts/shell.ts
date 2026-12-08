@@ -269,15 +269,40 @@ function wireCollapse(
   });
 }
 
+type CategoryEntry = {
+  toggle: HTMLElement;
+  content: HTMLElement | null;
+  icon: HTMLElement | null;
+};
+
+const categoryEntries: CategoryEntry[] = [];
+
 document.querySelectorAll<HTMLElement>('[data-category-toggle]').forEach((toggle) => {
   const id = toggle.dataset.categoryToggle;
   if (!id) return;
-  wireCollapse(
+  categoryEntries.push({
     toggle,
-    document.querySelector<HTMLElement>(`[data-category-content="${id}"]`),
-    document.querySelector<HTMLElement>(`[data-category-icon="${id}"]`),
-    'max-h-0',
-  );
+    content: document.querySelector<HTMLElement>(`[data-category-content="${id}"]`),
+    icon: document.querySelector<HTMLElement>(`[data-category-icon="${id}"]`),
+  });
+});
+
+function setCategoryCollapsed(entry: CategoryEntry, collapsed: boolean) {
+  entry.content?.classList.toggle('max-h-0', collapsed);
+  entry.content?.classList.toggle('max-h-[60rem]', !collapsed);
+  entry.content?.classList.toggle('opacity-0', collapsed);
+  entry.content?.classList.toggle('opacity-100', !collapsed);
+  entry.icon?.classList.toggle('rotate-180', !collapsed);
+}
+
+categoryEntries.forEach((entry) => {
+  entry.toggle.addEventListener('click', () => {
+    if (!entry.content) return;
+    const willOpen = entry.content.classList.contains('max-h-0');
+    categoryEntries.forEach((other) => {
+      setCategoryCollapsed(other, other === entry ? !willOpen : true);
+    });
+  });
 });
 
 const pinnedToggle = document.querySelector<HTMLElement>('[data-pinned-toggle]');
@@ -450,6 +475,28 @@ function handlePrefetch(event: Event) {
 document.addEventListener('mouseover', handlePrefetch, { passive: true });
 document.addEventListener('focusin', handlePrefetch, { passive: true });
 document.addEventListener('touchstart', handlePrefetch, { passive: true });
+
+/* ---------- 返回顶部 ---------- */
+
+const backToTopButton = document.getElementById('back-to-top');
+
+if (backToTopButton) {
+  const updateBackToTop = () => {
+    const visible = window.scrollY > 400;
+    backToTopButton.classList.toggle('opacity-0', !visible);
+    backToTopButton.classList.toggle('pointer-events-none', !visible);
+    backToTopButton.classList.toggle('translate-y-2', !visible);
+    backToTopButton.tabIndex = visible ? 0 : -1;
+    backToTopButton.setAttribute('aria-hidden', String(!visible));
+  };
+
+  backToTopButton.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+  updateBackToTop();
+}
 
 /* ---------- 初始化 ---------- */
 

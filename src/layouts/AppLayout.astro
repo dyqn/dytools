@@ -24,7 +24,7 @@ const homeHref = localizePath('/', lang);
 <BaseLayout {...seo} lang={lang}>
   <div
     id="app-shell"
-    class="relative flex min-h-screen w-full bg-gray-50 dark:bg-gray-900"
+    class="relative mx-auto flex min-h-screen w-full max-w-[1600px] bg-background-light dark:bg-gray-900"
     data-lang={lang}
     data-active-tool={activeTool ?? ''}
   >
@@ -60,6 +60,18 @@ const homeHref = localizePath('/', lang);
       <slot />
     </main>
   </div>
+
+  <button
+    type="button"
+    id="back-to-top"
+    class="pointer-events-none fixed bottom-20 right-4 z-20 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-gray-900/90 text-gray-100 opacity-0 shadow-lg ring-1 ring-white/10 backdrop-blur transition-all duration-200 hover:bg-gray-800 dark:bg-white/95 dark:text-gray-800 dark:ring-black/5 dark:hover:bg-gray-100 md:bottom-6 md:right-6"
+    aria-label={t(lang, 'backToTop')}
+    title={t(lang, 'backToTop')}
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <span class="material-symbols-outlined text-xl">arrow_upward</span>
+  </button>
 
   <AboutDialog lang={lang} />
 
