@@ -144,6 +144,11 @@ button, a {
     transition: all 0.2s ease-in-out;
 }
 
+/* 预留滚动条空间，避免页面切换时因滚动条出现/消失导致整页横向抖动 */
+html {
+    scrollbar-gutter: stable;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar {
     width: 8px;

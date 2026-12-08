@@ -29,7 +29,7 @@ const itemClass = (id: string) =>
   </div>
 
   <!-- 工具导航 -->
-  <nav class="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4" aria-label={t(lang, 'allTools')}>
+  <nav class="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 [scrollbar-gutter:stable]" aria-label={t(lang, 'allTools')}>
     <div class="flex flex-col gap-1">
       <!-- 置顶工具（由 shell 脚本按 localStorage 渲染） -->
       <div id="pinned-section" hidden class="mb-2 flex flex-col">
