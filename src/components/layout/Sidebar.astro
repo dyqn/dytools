@@ -22,7 +22,7 @@ const itemClass = (id: string) =>
     : 'text-gray-500 dark:text-gray-400 hover:bg-gray-200/50 hover:text-gray-900 dark:hover:bg-gray-700/50 dark:hover:text-gray-100';
 ---
 
-<aside class="sticky top-10 my-10 hidden h-[calc(100vh-80px)] w-64 shrink-0 flex-col overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 md:flex">
+<aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 md:flex">
   <!-- 顶部 Logo 与标题 -->
   <div class="flex items-center gap-3 px-6 py-4">
     <a href={lang === 'zh' ? '/' : '/en/'} class="shrink-0 rounded-lg transition-opacity hover:opacity-80" title={t(lang, 'home')} aria-label={t(lang, 'home')}>

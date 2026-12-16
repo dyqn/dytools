@@ -392,6 +392,18 @@ html {
     display: none;
 }
 
+/* 桌面端去掉工具组件外层左右留白与内部固定宽度，让工具卡片与页面内容区对齐 */
+@media (min-width: 1024px) {
+    .tool-shell [data-tool-ready] > * {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .tool-shell [data-tool-ready] > * > [class*="max-w-"] {
+        max-width: none;
+    }
+}
+
 /* 主题切换图标：Material Symbols 自带 display 会覆盖 Tailwind 的 hidden/inline，这里显式控制 */
 [data-theme-toggle] .theme-icon-light {
     display: none;
