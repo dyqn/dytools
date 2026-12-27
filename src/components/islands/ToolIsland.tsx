@@ -41,6 +41,22 @@ const REGISTRY: Record<string, React.LazyExoticComponent<React.FC>> = {
   'timestamp-converter': lazy(() => import('../../../components/TimestampConverterTool')),
   'markdown-preview': lazy(() => import('../../../components/MarkdownPreviewTool')),
   'image-compressor': lazy(() => import('../../../components/ImageCompressorTool')),
+  'regex-tester': lazy(() => import('../../../components/RegexTesterTool')),
+  'unit-converter': lazy(() => import('../../../components/UnitConverterTool')),
+  'jwt-decoder': lazy(() => import('../../../components/JwtDecoderTool')),
+  'uuid-generator': lazy(() => import('../../../components/UuidGeneratorTool')),
+  'hash-generator': lazy(() => import('../../../components/HashGeneratorTool')),
+  'base-converter': lazy(() => import('../../../components/BaseConverterTool')),
+  'text-line-tool': lazy(() => import('../../../components/TextLineTool')),
+  'gradient-generator': lazy(() => import('../../../components/GradientGeneratorTool')),
+  'word-counter': lazy(() => import('../../../components/WordCounterTool')),
+  'aes-encrypt': lazy(() => import('../../../components/AesEncryptTool')),
+  'color-palette': lazy(() => import('../../../components/ColorPaletteTool')),
+  'random-number': lazy(() => import('../../../components/RandomNumberTool')),
+  'case-converter': lazy(() => import('../../../components/CaseConverterTool')),
+  'image-color-picker': lazy(() => import('../../../components/ImageColorPickerTool')),
+  'cron-generator': lazy(() => import('../../../components/CronGeneratorTool')),
+  'random-picker': lazy(() => import('../../../components/RandomPickerTool')),
 };
 
 interface Props {

@@ -28,3 +28,6 @@ docs
 
 .DS_Store
 .playwright-cli
+
+# WorkBuddy 项目记忆与工作日志（仅本地，不纳入版本控制）
+.workbuddy/
