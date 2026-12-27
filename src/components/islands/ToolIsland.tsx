@@ -33,6 +33,14 @@ const REGISTRY: Record<string, React.LazyExoticComponent<React.FC>> = {
   'resume-generator': lazy(() => import('../../../components/ResumeGeneratorTool')),
   'prompt-generator': lazy(() => import('../../../components/PromptGeneratorTool')),
   'mbti-test': lazy(() => import('../../../components/MBTITestTool')),
+  'base64': lazy(() => import('../../../components/Base64Tool')),
+  'qr-code-generator': lazy(() => import('../../../components/QrCodeGeneratorTool')),
+  'color-converter': lazy(() => import('../../../components/ColorConverterTool')),
+  'password-generator': lazy(() => import('../../../components/PasswordGeneratorTool')),
+  'url-encoder': lazy(() => import('../../../components/UrlEncoderTool')),
+  'timestamp-converter': lazy(() => import('../../../components/TimestampConverterTool')),
+  'markdown-preview': lazy(() => import('../../../components/MarkdownPreviewTool')),
+  'image-compressor': lazy(() => import('../../../components/ImageCompressorTool')),
 };
 
 interface Props {

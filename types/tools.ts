@@ -27,4 +27,12 @@ export type ToolType =
     | 'mind-map'
     | 'drawing'
     | 'vram-calculator'
-    | 'pcb-art';
+    | 'pcb-art'
+    | 'base64'
+    | 'qr-code-generator'
+    | 'color-converter'
+    | 'password-generator'
+    | 'url-encoder'
+    | 'timestamp-converter'
+    | 'markdown-preview'
+    | 'image-compressor';

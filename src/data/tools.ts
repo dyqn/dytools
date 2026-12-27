@@ -59,6 +59,12 @@ export const TOOL_CATEGORIES: CategoryMeta[] = [
         '格式化与压缩 XML 内容，支持折叠查看。', 'Format and minify XML with a collapsible tree view.'),
       tool('text-diff', 'compare', 'text', '文本差异对比', 'Text Diff', '对比', 'Diff',
         '逐行对比两段文本，快速定位差异。', 'Compare two texts line by line and spot differences quickly.'),
+      tool('base64', 'data_array', 'text', 'Base64 编解码', 'Base64 Encoder / Decoder', 'Base64', 'Base64',
+        '文本与 Base64 互转，支持中文与 URL 安全模式。', 'Encode and decode Base64 with full Unicode and URL-safe support.'),
+      tool('url-encoder', 'link', 'text', 'URL 编解码', 'URL Encoder / Decoder', 'URL编码', 'URL',
+        '对网址或参数进行百分号编码与解码。', 'Percent-encode and decode URLs and query parameters.'),
+      tool('markdown-preview', 'preview', 'text', 'Markdown 预览', 'Markdown Preview', 'MD预览', 'Markdown',
+        '书写 Markdown 并实时渲染，可导出 HTML。', 'Write Markdown with live preview and export to HTML.'),
     ],
   },
   {
@@ -84,6 +90,12 @@ export const TOOL_CATEGORIES: CategoryMeta[] = [
         '涂抹去除图片中的水印与多余杂物。', 'Paint over watermarks and unwanted objects to remove them.'),
       tool('pcb-art', 'developer_board', 'image', 'PCB艺术画', 'PCB Artwork', 'PCB艺术画', 'PCB Art',
         '将图片转换为 PCB 风格的艺术画。', 'Turn images into PCB-style artwork.'),
+      tool('color-converter', 'palette', 'image', '颜色格式转换', 'Color Converter', '颜色转换', 'Color',
+        'HEX、RGB、HSL 互转，查看配色梯度与对比度。', 'Convert between HEX, RGB, and HSL with shades and contrast hints.'),
+      tool('qr-code-generator', 'qr_code', 'image', '二维码生成器', 'QR Code Generator', '二维码', 'QR Code',
+        '输入文本或链接生成二维码，自定义颜色与尺寸。', 'Turn text or links into QR codes with custom colors and sizes.'),
+      tool('image-compressor', 'compress', 'image', '图片压缩', 'Image Compressor', '压缩', 'Compress',
+        '本地压缩图片，可调质量、尺寸与输出格式。', 'Compress images locally with adjustable quality, size, and format.'),
     ],
   },
   {
@@ -93,6 +105,8 @@ export const TOOL_CATEGORIES: CategoryMeta[] = [
     tools: [
       tool('table-converter', 'table_chart', 'data', '表格格式转换', 'Table Converter', '表格', 'Table',
         '在 Excel、CSV、Markdown 等表格格式间转换。', 'Convert between Excel, CSV, Markdown, and other table formats.'),
+      tool('timestamp-converter', 'schedule', 'data', '时间戳转换', 'Timestamp Converter', '时间戳', 'Timestamp',
+        'Unix 时间戳与日期时间互转，自动识别秒与毫秒。', 'Convert Unix timestamps to dates and back, with auto-detection of seconds and milliseconds.'),
       tool('math-formula', 'functions', 'data', '数学公式编辑', 'Math Formula Editor', '公式', 'Formula',
         '可视化编辑数学公式并导出 LaTeX。', 'Visually edit math formulas and export LaTeX.'),
       tool('mind-map', 'account_tree', 'data', '思维导图', 'Mind Map', '导图', 'Mind Map',
@@ -119,6 +133,8 @@ export const TOOL_CATEGORIES: CategoryMeta[] = [
     icon: 'smart_toy',
     name: { zh: '其它工具', en: 'Other Tools' },
     tools: [
+      tool('password-generator', 'password', 'ai', '随机密码生成器', 'Password Generator', '密码', 'Password',
+        '自定义长度与字符组合，在本地生成高强度密码。', 'Generate strong passwords locally with custom length and character sets.'),
       tool('vram-calculator', 'memory', 'ai', '显存计算器', 'VRAM Calculator', '显存', 'VRAM',
         '估算模型训练与推理所需的显存大小。', 'Estimate VRAM required for model training and inference.'),
       tool('image-to-prompt', 'image_search', 'ai', '图片转提示词', 'Image to Prompt', '提示词', 'Img2Prompt',
