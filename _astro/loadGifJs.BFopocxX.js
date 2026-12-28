@@ -1,0 +1,1 @@
+var e=!1,t=async()=>{if(!(e||typeof window>`u`)){if(window.GIF)e=!0;else return new Promise((t,n)=>{let r=document.createElement(`script`);r.src=`/libs/gif.js/gif.js`,r.async=!0,r.onload=()=>{e=!0,t()},r.onerror=()=>{n(Error(`GIF.js 加载失败`))},document.head.appendChild(r),setTimeout(()=>{e||n(Error(`GIF.js 加载超时`))},1e4)})}};export{t};
