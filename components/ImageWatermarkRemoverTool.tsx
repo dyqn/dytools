@@ -549,7 +549,7 @@ const ImageWatermarkRemoverTool: React.FC = () => {
                                         style={{ backgroundColor: '#607AFB' }}
                                         className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg px-6 text-sm font-bold text-white shadow-lg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        <span className="material-symbols-outlined">auto_fix_high</span>
+                                        <span className="material-symbols-outlined">auto_fix</span>
                                         <span>{modelCached ? tr('开始处理') : tr('加载模型并处理')}</span>
                                     </button>
                                 ) : (

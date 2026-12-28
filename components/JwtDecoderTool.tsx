@@ -122,7 +122,7 @@ const JwtDecoderTool: React.FC = () => {
                                 {tr('JWT Token')}
                             </h3>
                             <button type="button" onClick={() => setToken(makeSampleToken())} className={ghostButtonClass}>
-                                <span className="material-symbols-outlined text-base">auto_fix_high</span>
+                                <span className="material-symbols-outlined text-base">auto_fix</span>
                                 <span>{tr('填入示例')}</span>
                             </button>
                         </div>

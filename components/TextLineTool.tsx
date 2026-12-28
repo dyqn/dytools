@@ -74,7 +74,7 @@ const TextLineTool: React.FC = () => {
                         </select>
                     </div>
                     <button type="button" onClick={() => setInput(SAMPLE)} className={`${ghostButtonClass} ml-auto`}>
-                        <span className="material-symbols-outlined text-base">auto_fix_high</span>
+                        <span className="material-symbols-outlined text-base">auto_fix</span>
                         <span>{tr('填入示例')}</span>
                     </button>
                 </div>

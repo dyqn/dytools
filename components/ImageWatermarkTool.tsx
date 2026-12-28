@@ -400,7 +400,7 @@ const ImageWatermarkTool: React.FC = () => {
                 onClick={() => fileInputRef.current?.click()}
                 className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/30 py-24 text-center hover:border-primary/60 transition-colors"
               >
-                <span className="material-symbols-outlined text-4xl text-gray-400">watermark</span>
+                <span className="material-symbols-outlined text-4xl text-gray-400">branding_watermark</span>
                 <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{tr('点击选择或拖入图片（支持批量）')}</p>
                 <p className="text-xs text-gray-400 dark:text-gray-500">{tr('图片仅在浏览器本地绘制水印，不会上传')}</p>
               </div>

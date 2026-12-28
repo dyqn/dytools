@@ -168,7 +168,7 @@ const RandomPickerTool: React.FC = () => {
                     <div className="flex flex-col p-4 bg-gray-50/50 dark:bg-gray-800/30">
                         <div className="flex items-center justify-between mb-3 min-h-[36px]">
                             <h3 className="text-gray-900 dark:text-white text-base font-semibold leading-normal flex items-center gap-2">
-                                <span className="material-symbols-outlined text-xl">emoji_events</span>
+                                <span className="material-symbols-outlined text-xl">trophy</span>
                                 {tr('抽取结果')}
                             </h3>
                             <button type="button" onClick={() => { void copy(resultText, tr('已复制到剪贴板!'), tr('复制失败')); }} disabled={!result} className={ghostButtonClass}>
@@ -178,7 +178,7 @@ const RandomPickerTool: React.FC = () => {
                         </div>
                         {!result ? (
                             <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 min-h-[320px] p-6 text-center">
-                                <span className="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600">emoji_events</span>
+                                <span className="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600">trophy</span>
                                 <p className="text-sm text-gray-400 dark:text-gray-500">{tr('输入名单并点击开始抽取。')}</p>
                             </div>
                         ) : result.mode === 'group' && result.groups ? (

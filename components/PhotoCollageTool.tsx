@@ -523,7 +523,7 @@ const PhotoCollageTool: React.FC = () => {
                             images.length === 0 && (
                                 <div className="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/30 p-12 text-center">
                                     <span className="material-symbols-outlined text-6xl text-gray-400 dark:text-gray-500 mb-4 block">
-                                        collections
+                                        collections_bookmark
                                     </span>
                                     <p className="text-gray-500 dark:text-gray-400">
                                         {tr('请上传图片开始制作拼接图')}

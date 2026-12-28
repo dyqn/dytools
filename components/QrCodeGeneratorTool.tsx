@@ -310,7 +310,7 @@ const QrCodeGeneratorTool: React.FC = () => {
                             </button>
                         </div>
                         <p className="text-xs text-gray-400 dark:text-gray-500 flex items-start gap-1">
-                            <span className="material-symbols-outlined text-sm">vector_shapes</span>
+                            <span className="material-symbols-outlined text-sm">shapes</span>
                             <span>{tr('SVG / EPS 为矢量格式，可无损放大并导入 Illustrator 编辑，EPS 可直接另存为 AI。')}</span>
                         </p>
                     </div>

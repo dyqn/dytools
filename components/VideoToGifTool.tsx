@@ -311,7 +311,7 @@ const VideoToGifTool: React.FC = () => {
                     {tr('预计生成 {n} 帧（上限 120 帧，超出请缩短片段或降低帧率）。', { n: totalFrames })}
                   </p>
                   <button type="button" onClick={runGif} disabled={busy} className={primaryButton}>
-                    <span className="material-symbols-outlined text-lg">movie_creation</span>
+                    <span className="material-symbols-outlined text-lg">movie</span>
                     {busy ? tr('处理中...') : tr('生成 GIF')}
                   </button>
                 </>
