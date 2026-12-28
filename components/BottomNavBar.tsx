@@ -1,6 +1,6 @@
 import React from 'react';
 import ThemeToggle from './ThemeToggle';
-import { ToolType } from '../types/tools';
+import type { ToolType } from '../types/tools';
 
 interface Tool {
     id: ToolType;

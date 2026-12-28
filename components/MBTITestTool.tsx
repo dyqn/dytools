@@ -535,19 +535,19 @@ const MBTITestTool: React.FC = () => {
                 )}
 
                 {/* 结果页面 */}
-                {testState === 'result' && result && (
+                {testState === 'result' && localizedResult && (
                     <div className="space-y-6">
                         {/* 主要结果卡片 */}
                         <div
                             className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-6 sm:p-8 text-center"
-                            style={{ borderTopColor: result.color, borderTopWidth: '4px' }}
+                            style={{ borderTopColor: localizedResult.color, borderTopWidth: '4px' }}
                         >
                             <div
                                 className="w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center"
-                                style={{ backgroundColor: `${result.color}20` }}
+                                style={{ backgroundColor: `${localizedResult.color}20` }}
                             >
-                                <span className="text-4xl font-black" style={{ color: result.color }}>
-                                    {result.type}
+                                <span className="text-4xl font-black" style={{ color: localizedResult.color }}>
+                                    {localizedResult.type}
                                 </span>
                             </div>
                             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
@@ -640,8 +640,8 @@ const MBTITestTool: React.FC = () => {
                                         key={i}
                                         className="px-3 py-1.5 rounded-lg text-sm font-medium"
                                         style={{
-                                            backgroundColor: `${result.color}15`,
-                                            color: result.color
+                                            backgroundColor: `${localizedResult.color}15`,
+                                            color: localizedResult.color
                                         }}
                                     >
                                         {career}
